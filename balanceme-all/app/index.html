@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BalanceMe App</title>
+<meta name="theme-color" content="#10200f">
+<meta name="description" content="BalanceMe: check in with Ping, set flexible goals and find balance with your devices.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BalanceMe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE: a friend checking in ("you good?"), never a parent or a report card
+   IDEA: the BalanceMe phone app as a shipped product, Ping living inside it
+   PICTURE: the clickable phone itself, Ping reacting to every mood and moment
+   COLOUR and TYPE: website palette: forest #10200f, olive #4b5228, butter #e8dc9c, cream; Instrument Serif + IBM Plex Mono
+   LAYOUT: desktop = guide panel left, phone right; phone width = full-screen app with bottom tabs */
+:root{color-scheme:dark;--forest:#10200f;--olive:#4b5228;--butter:#e8dc9c;--cream:#f6f0cf;--paper:#fbf8e6;--ink:#10200f;--leaf:#4f9a34;--sun:#f2cf2e;--line:#e2dbb6;--soft:#efe9c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--forest);color:var(--butter);font:15px/1.6 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+h1,h2,h3{font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* page shell */
+.stage{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,80px);align-items:center;max-width:1240px;margin:0 auto;padding:32px max(4vw,18px)}
+.side h1{font-size:clamp(52px,6vw,84px);line-height:.92;margin:14px 0 18px}
+.side p{max-width:52ch;margin:0 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font:400 30px/1 "Instrument Serif",serif;color:var(--butter);text-decoration:none}
+.brand span{width:44px}
+.side h2{font:500 13px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;margin:26px 0 10px}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump button,.pill{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--butter);background:transparent;color:var(--butter)}
+.jump button.hi{background:var(--butter);color:var(--ink)}
+.jump button:hover{background:rgba(232,220,156,.15)}.jump button.hi:hover{background:#f3e8b0}
+.side small{display:block;margin-top:22px;font-size:13px;opacity:.75;max-width:56ch}
+.side a{color:var(--butter)}
+
+/* phone */
+.phone{width:390px;height:min(844px,calc(100vh - 40px));min-height:640px;background:#0b150a;border-radius:54px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 2px #24361f}
+.app{position:relative;height:100%;border-radius:44px;overflow:hidden;background:var(--cream);color:var(--ink);display:flex;flex-direction:column;font-size:14px;line-height:1.55}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 6px;font-size:13px;font-weight:500;flex:none;position:relative;z-index:3}
+.status i{width:96px;height:26px;border-radius:20px;background:#0b150a;position:absolute;left:50%;top:9px;transform:translateX(-50%)}
+.app.dark .status,.app.dark{color:var(--butter)}
+.app.dark{background:var(--forest)}
+.app.td .status{background:var(--forest);color:var(--butter)}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 18px 24px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--paper);border-top:1px solid var(--line);padding:6px 6px 18px}
+.tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;min-height:52px;padding:4px 0;border-radius:14px;color:#5b6150}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--ink);font-weight:500}
+.tabs button[aria-current=page] svg{stroke-width:2.3}
+.tabs button[aria-current=page]::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--leaf)}
+.hide{display:none!important}
+
+/* shared app parts */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.bar h2{font-size:38px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:#fff;border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+.card h3{font-size:24px;margin-bottom:4px}
+.lbl{font-size:13px;color:#5b6150;display:flex;justify-content:space-between;gap:8px}
+.big{font:400 46px/1 "Instrument Serif",serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--forest);color:var(--butter);font-weight:500;text-decoration:none}
+.btn.b{background:var(--butter);color:var(--ink)}
+.btn.g{background:var(--soft);color:var(--ink)}
+.btn.w{width:100%}
+.row2{display:flex;gap:8px;flex-wrap:wrap}.row2 .btn{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-size:13.5px}
+.chip[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:var(--butter)}
+.meter{height:9px;border-radius:9px;background:var(--soft);overflow:hidden}.meter i{display:block;height:100%;border-radius:9px;background:var(--leaf);transition:width .4s}
+.note{font-size:13px;color:#5b6150;margin:6px 2px 14px}
+.sw{position:relative;width:52px;height:32px;flex:none;appearance:none;border-radius:99px;background:#d8d1a8;margin:0;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw:checked{background:var(--leaf)}.sw:checked::after{transform:translateX(20px)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft)}
+.set:last-child{border-bottom:0}
+.set b{display:block;font-weight:500}.set span{font-size:13px;color:#5b6150}
+[data-p] svg,.pg svg{width:100%;height:auto;display:block}
+input[type=text],textarea{width:100%;font:16px "IBM Plex Mono",monospace;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+
+/* today */
+.hero{background:var(--forest);color:var(--butter);margin:-6px -18px 16px;padding:8px 22px 22px;border-radius:0 0 32px 32px;position:relative}
+.hero .top{display:flex;justify-content:space-between;align-items:center}
+.hero h2{font-size:36px}
+.hero .ib{background:rgba(232,220,156,.14);color:var(--butter)}
+.greet{display:grid;grid-template-columns:128px 1fr;gap:12px;align-items:center;margin-top:8px}
+.bub{background:var(--cream);color:var(--ink);border-radius:20px 20px 20px 4px;padding:10px 14px;font-size:14px;margin-bottom:10px}
+.bub strong{font:400 24px/1 "Instrument Serif",serif;display:block}
+.bob{animation:bob 5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+.stack{display:flex;height:12px;border-radius:9px;overflow:hidden;gap:2px;margin:10px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.mini{display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center}
+.gl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0}
+.gl small{grid-column:1/-1}
+.dots{display:flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}.dots i.on{background:var(--leaf);border-color:var(--leaf)}
+.focusbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--olive);color:var(--butter);border-radius:18px;padding:10px 14px;margin-bottom:12px;border:0;width:100%;text-align:left}
+
+/* screen time */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px;margin-bottom:14px}
+.seg button{border:0;background:none;min-height:38px;border-radius:999px}
+.seg button[aria-pressed=true]{background:var(--forest);color:var(--butter)}
+.hours{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:12px}
+.hours i{flex:1;background:var(--leaf);border-radius:3px 3px 0 0;min-height:2px}
+.hours i.n{background:#a9b38a}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:#5b6150;margin-top:4px}
+.cat{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--soft)}
+.cat:last-child{border:0}.cat .meter{grid-column:1/-1;height:7px}
+.cat span:last-child{white-space:nowrap}
+.cat small{color:#5b6150;font-size:12.5px;grid-column:1/-1}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.trio div{background:#fff;border-radius:18px;padding:12px 10px}
+.trio b{display:block;font:400 28px/1 "Instrument Serif",serif;margin-bottom:4px}
+.trio span{font-size:12px;color:#5b6150;line-height:1.3;display:block}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:150px;margin-top:10px}
+.wk div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;gap:4px}
+.wk i{width:100%;max-width:26px;background:var(--leaf);border-radius:6px 6px 2px 2px}
+.wk .pg{width:26px}
+
+/* goals */
+.goal{position:relative}
+.goal.paused{opacity:.7}
+.goal .gtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.goal h3{font-size:23px}
+.tag{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.goal .dots{margin:10px 0}
+.goal .dots i{width:22px;height:22px;display:grid;place-items:center;font-size:10px;font-style:normal;color:#5b6150}
+.goal .dots i.on{color:#fff}
+
+/* focus */
+.ring{position:relative;width:240px;height:240px;margin:6px auto 10px}
+.ring svg.r{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .t{font:400 54px/1 "Instrument Serif",serif}
+.ring .pg{width:96px;margin:0 auto 4px}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.presets .chip{padding:0}
+
+/* check-in */
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 16px}
+.moods button{border:2px solid transparent;background:#fff;border-radius:18px;padding:6px 2px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.moods button[aria-pressed=true]{border-color:var(--forest);background:var(--butter)}
+.moods .pg{width:46px}
+.bigping{width:190px;margin:0 auto}
+.resp{background:var(--forest);color:var(--butter);border-radius:22px;padding:16px;margin:12px 0}
+.resp strong{font:400 26px/1.1 "Instrument Serif",serif;display:block;margin-bottom:4px}
+
+/* insights */
+.pat{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.pat .pg{width:44px}
+.pat b{font-weight:500;display:block}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:11.5px;color:#5b6150}
+.cal .pg{width:100%;max-width:40px;margin:0 auto}
+.cal .none{aspect-ratio:1;border:1.5px dashed var(--line);border-radius:50%;max-width:34px;margin:4px auto}
+
+/* teas */
+.tea{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;border:0;background:#fff;border-radius:20px;padding:10px 14px 10px 10px;width:100%;text-align:left;margin-bottom:10px}
+.tea .sw2{width:64px;height:64px;border-radius:16px;display:grid;place-items:center}
+.tea .sw2 .pg{width:54px}
+.tea h3{font-size:22px}
+.tea span{font-size:12.5px;color:#5b6150}
+.tdet ol,.tdet ul{padding-left:1.2em;margin:6px 0 0}.tdet li{margin-bottom:6px}
+.tdet h4{margin:14px 0 2px;font:500 12.5px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.steep{text-align:center}
+.steep output{font:400 56px/1 "Instrument Serif",serif;display:block;margin:4px 0}
+
+/* onboarding */
+.onb{display:flex;flex-direction:column;min-height:100%;padding-top:10px}
+.onb h2{font-size:44px;margin:8px 0 10px}
+.onb .grow{flex:1}
+.steps{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.steps i{width:8px;height:8px;border-radius:9px;background:rgba(232,220,156,.35)}
+.steps i.on{width:24px;background:var(--butter)}
+.app.dark .chip{background:transparent;border-color:rgba(232,220,156,.5);color:var(--butter)}
+.app.dark .chip[aria-pressed=true]{background:var(--butter);color:var(--ink);border-color:var(--butter)}
+.app.dark .set{border-color:rgba(232,220,156,.2)}.app.dark .set span{color:rgba(232,220,156,.8)}
+.app.dark input[type=text]{background:rgba(232,220,156,.1);border-color:rgba(232,220,156,.4);color:var(--butter)}
+.app.dark .note{color:rgba(232,220,156,.8)}
+.skip{background:none;border:0;color:var(--butter);text-decoration:underline;min-height:44px}
+
+/* overlays */
+.banner{position:absolute;left:10px;right:10px;top:44px;z-index:20;visibility:hidden;background:rgba(255,253,243,.97);border-radius:22px;padding:12px;box-shadow:0 12px 30px rgba(16,32,15,.3);transform:translateY(calc(-100% - 70px));transition:transform .45s cubic-bezier(.2,.9,.3,1.2),visibility 0s .45s;color:var(--ink)}
+.banner.on{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.banner .h{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;font-size:12.5px;color:#5b6150}
+.banner .h .pg{width:38px;background:var(--forest);border-radius:10px;padding:3px}
+.banner p{margin:6px 0 10px;font-size:14px;color:var(--ink)}
+.banner p b{font-weight:500;display:block}
+.banner .row2 .btn{min-height:40px;font-size:13px;padding:0 12px}
+.sheet{position:absolute;inset:0;z-index:15;background:rgba(16,32,15,.45);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet>div{background:var(--cream);width:100%;border-radius:28px 28px 0 0;padding:20px 18px 28px;max-height:86%;overflow-y:auto;transform:translateY(30px);transition:transform .25s}
+.sheet.on>div{transform:none}
+.sheet h3{font-size:28px;margin-bottom:6px}
+.step{display:flex;align-items:center;gap:14px;justify-content:center;margin:10px 0}
+.step output{font:400 40px/1 "Instrument Serif",serif;min-width:40px;text-align:center}
+.mm{position:absolute;inset:0;z-index:25;background:radial-gradient(circle at 50% 30%,#2f4a24,var(--forest) 70%);color:var(--butter);display:flex;flex-direction:column;align-items:center;text-align:center;padding:60px 26px 30px;opacity:0;pointer-events:none;transition:opacity .4s}
+.mm.on{opacity:1;pointer-events:auto}
+.mm .clk{font:400 80px/1 "Instrument Serif",serif}
+.mm p{font:400 26px/1.15 "Instrument Serif",serif;margin:12px 0 0}
+.br{position:relative;width:220px;height:220px;margin:auto;display:grid;place-items:center}
+.br i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(232,220,156,.3),rgba(232,220,156,.05));box-shadow:0 0 0 1.5px rgba(232,220,156,.5);transform:scale(.6);transition:transform 4s ease-in-out}
+.br .pg{width:96px;position:relative}
+.cue{min-height:1.6em;font-size:15px;margin-bottom:14px}
+.toast{position:absolute;left:50%;bottom:96px;z-index:18;transform:translate(-50%,20px);opacity:0;background:var(--forest);color:var(--butter);padding:10px 18px;border-radius:999px;font-size:13.5px;white-space:nowrap;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:960px){.stage{grid-template-columns:1fr;justify-items:center}.side{text-align:center}.side p,.side small{margin-inline:auto}.jump{justify-content:center}.brand{justify-content:center}}
+@media(max-width:600px){
+ .stage{padding:0;display:block}.side{display:none}
+ .phone{width:100%;height:100dvh;min-height:0;border-radius:0;padding:0;box-shadow:none}
+ .app{border-radius:0}.status{display:none}.banner{top:12px}
+ .view{padding-top:14px}.hero{margin-top:-14px;padding-top:18px}
+}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;color:inherit;font:inherit}
+</style>
+</head>
+<body>
+<div class="stage">
+  <section class="side" aria-label="About this prototype">
+    <a class="brand" href="../index.html"><span class="pg" data-p="dot"></span>BalanceMe</a>
+    <h1>Balance in your hands.</h1>
+    <p>This is the BalanceMe app prototype. Tap around the phone like it's real: check in with Ping, look at your screen time, adjust a goal, start a focus session or brew a calming tea.</p>
+    <h2>Jump to a screen</h2>
+    <div class="jump" id="jump"></div>
+    <h2>Try a moment</h2>
+    <div class="jump">
+      <button type="button" class="hi" data-demo="mm">11:11 Mindful Moment</button>
+      <button type="button" data-demo="nudge">Send a gentle nudge</button>
+      <button type="button" data-demo="wind">Bedtime wind-down</button>
+      <button type="button" data-demo="onb">Replay onboarding</button>
+    </div>
+    <small>Prototype with sample data for a student named Maya. Your check-ins and settings are saved only on this device. <button type="button" id="bmReset" class="linkbtn">Start fresh</button> <a href="../index.html">Back to the BalanceMe website</a></small>
+  </section>
+
+  <div class="phone">
+    <div class="app" id="app">
+      <div class="status"><span id="clock">9:41</span><i></i><span>5G ▮</span></div>
+      <main class="view" id="view" aria-live="polite"></main>
+      <nav class="tabs" id="tabs" aria-label="App sections"></nav>
+      <div class="banner" id="banner" role="status"></div>
+      <div class="sheet" id="sheet"><div role="dialog" aria-modal="true" id="sheetIn"></div></div>
+      <div class="mm" id="mm" role="dialog" aria-label="Mindful Moment"></div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- Ping, drawn from the sticker sheet ---------- */
+const L='#17240f',W='#fdfcf5',Y='#f2cf2e',G='#4f9a34';
+const S=`stroke="${L}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const FS=`stroke="${L}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+const petal='M0,0 C-26,-6 -30,-58 0,-66 C30,-58 26,-6 0,0Z';
+const mini=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-7" rx="5" ry="7" transform="rotate(${a})" fill="${W}" stroke="${L}" stroke-width="2.2"/>`).join('')}<circle r="4.5" fill="${Y}" stroke="${L}" stroke-width="2.2"/></g>`;
+function ping(eyes='dot',x='',leaf=true){
+  let pre='',post='';
+  const leaves=leaf?`<g transform="translate(52,104)" ${FS}><g transform="rotate(-8)"><path d="M0,0 C-6,-22 -36,-24 -48,-4 C-36,14 -10,14 0,0Z" fill="${G}"/></g><g transform="translate(-4,8) rotate(-62)"><path d="M0,0 C-6,-20 -32,-22 -44,-4 C-32,13 -9,13 0,0Z" fill="${G}"/></g></g>`:'';
+  const order=[0,-40,40,-80,80,-122,122,-162,162];
+  const flower=`<g transform="translate(114,60) scale(1,.6)">${order.map(a=>`<path d="${petal}" transform="rotate(${a})" fill="${W}" ${FS}/>`).join('')}<ellipse rx="21" ry="19" fill="${Y}" ${FS}/></g>`;
+  let e='';
+  if(eyes==='dot')e=`<ellipse cx="92" cy="130" rx="5" ry="8.5" fill="${L}"/><ellipse cx="130" cy="130" rx="5" ry="8.5" fill="${L}"/>`;
+  if(eyes==='happy')e=`<path d="M83,136 q9,-12 18,0 M121,136 q9,-12 18,0" fill="none" ${S}/>`;
+  if(eyes==='calm')e=`<path d="M83,130 q9,9 18,0 M121,130 q9,9 18,0" fill="none" ${S}/>`;
+  if(eyes==='tired')e=`<path d="M83,134 h18 M121,134 h18 M84,128 q8,4 16,0 M122,128 q8,4 16,0" fill="none" ${S} stroke-width="3"/>`;
+  if(eyes==='meh')e=`<ellipse cx="92" cy="130" rx="5" ry="7.5" fill="${L}"/><ellipse cx="130" cy="130" rx="5" ry="7.5" fill="${L}"/><path d="M102,156 h18" fill="none" ${S} stroke-width="3"/>`;
+  if(eyes==='sad')e=`<ellipse cx="88" cy="138" rx="5" ry="7.5" fill="${L}"/><ellipse cx="124" cy="138" rx="5" ry="7.5" fill="${L}"/><path d="M78,129 L96,120 M134,129 L116,120 M98,160 q8,-8 16,0" fill="none" ${S} stroke-width="3"/><path d="M84,150 q-5,8 0,12 q5,-4 0,-12z" fill="#bfe3f2" ${S} stroke-width="2.5"/>`;
+  for(const k of x.split(' ')){
+    if(k==='ping')post+=`<path d="M176,52 L184,38 M184,66 L198,58 M184,80 L200,82" fill="none" ${S}/>`;
+    if(k==='spark')post+=`<path d="M190,48 Q192,64 206,66 Q192,68 190,84 Q188,68 174,66 Q188,64 190,48Z M196,100 Q197,108 204,109 Q197,110 196,118 Q195,110 188,109 Q195,108 196,100Z" fill="${W}" ${S} stroke-width="3"/>`;
+    if(k==='phones'){pre+=`<path d="M48,126 A60,60 0 0 1 162,126" fill="none" ${S} stroke-width="5"/>`;post+=`<rect x="34" y="108" width="20" height="40" rx="10" fill="${W}" ${S}/><rect x="156" y="108" width="20" height="40" rx="10" fill="${W}" ${S}/>`;}
+    if(k==='zz')post+=`<text x="182" y="58" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="20" fill="${L}">z</text><text x="198" y="38" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="26" fill="${L}">z</text>`;
+    if(k==='sleep')post+=`<path d="M36,200 C40,176 70,156 112,156 C160,156 205,170 212,200 Z" fill="${W}" ${S}/><text x="184" y="52" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="18" fill="${L}">z</text><text x="198" y="36" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="22" fill="${L}">z</text><text x="212" y="20" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="26" fill="${L}">z</text>`;
+    if(k==='book')post+=`<path d="M106,162 C90,152 66,152 46,158 L58,204 C76,198 92,198 106,206 Z M106,162 C122,152 146,152 166,158 L154,204 C136,198 120,198 106,206 Z" fill="${W}" ${S}/>`;
+    if(k==='tea')post+=`<rect x="146" y="146" width="44" height="52" rx="7" fill="${W}" ${S}/><path d="M190,160 c16,0 16,26 0,26" fill="none" ${S}/>${mini(168,172,1.1)}<path d="M162,134 c-6,-6 6,-10 0,-18 M176,128 c-6,-6 6,-10 0,-18" fill="none" ${S} stroke-width="3"/>`;
+    if(k==='laptop')post+=`<path d="M122,152 L192,148 L180,204 L112,206 Z" fill="${W}" ${S}/><path d="M46,208 L112,206" fill="none" ${S}/>${mini(152,178,1.2)}`;
+  }
+  return `<svg viewBox="0 0 232 210" role="img" aria-label="Ping, ${eyes}" xmlns="http://www.w3.org/2000/svg">${leaves}${pre}<circle cx="105" cy="126" r="62" fill="${W}" ${FS}/>${flower}${e}${post}</svg>`;
+}
+const P=(e,x='',l=true)=>`<div class="pg">${ping(e,x,l)}</div>`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`;
+const ico={
+ today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ time:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v4l2.5 2"/>',
+ goals:'<path d="M12 21v-9"/><path d="M12 12C12 7 8 5 4 5c0 5 3 7 8 7z"/><path d="M12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
+ focus:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/>',
+ insights:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',cup:'<path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 3c-1 1 1 2 0 4M12 3c-1 1 1 2 0 4"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+
+/* ---------- sample data and state ---------- */
+const S0={name:'Maya',wants:['Better sleep','Focus for school'],tone:'soft',
+ nud:{checkin:true,scroll:true,wind:true,mm:true,quiet:true},mmt:{'11:11':true,'3:33':false,'9:09':false,'12:34':false},
+ mood:null,checkins:[],range:'day',reflect:''};
+const KEY='balanceme-app-v1';
+let st=structuredClone(S0);
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&typeof sv==='object')st=Object.assign(structuredClone(S0),sv)}catch(e){}
+let saveT=0;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},150)};
+['click','change','input','keyup'].forEach(t=>document.addEventListener(t,save,true));
+addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}});
+const cats=[['Social','#4f9a34',78,'TikTok 46m · Instagram 32m'],['Entertainment','#a9b38a',41,'YouTube 34m · Spotify 7m'],['Messaging','#4b5228',38,'Messages 29m · Discord 9m'],['School','#f2cf2e',22,'Google Classroom 15m · Quizlet 7m'],['Creative','#c9a227',13,'CapCut 13m']];
+const today=cats.reduce((a,c)=>a+c[2],0);
+const hours=[0,0,0,0,0,0,0,6,14,3,0,2,9,4,2,18,24,12,8,15,22,26,17,9];
+const week=[['Mon','calm',175],['Tue','happy',185],['Wed','tired',280],['Thu','meh',230],['Fri','happy',200],['Sat','tired',310],['Sun',null,today]];
+const weekCats=[['Social',602],['Entertainment',301],['Messaging',254],['School',198],['Creative',92]];
+let goals=[
+ {n:'Phone sleeps outside my room',d:'By 11 PM on school nights',t:5,done:[1,1,0,1,1],p:false},
+ {n:'Social apps under 1h 30m',d:'A day, across all social apps',t:5,done:[1,1,0,1,0,1],p:false},
+ {n:'10 minutes outside, no phone',d:'Walk, sit, stretch, anything',t:4,done:[1,0,1],p:false},
+ {n:'Screen-free first 15 minutes',d:'After waking up',t:3,done:[1],p:true}];
+const templates=[['Lunch with no phone','Phones away while you eat with friends',3],['One app-free evening','Pick a night to fully unplug',1],['Read 10 pages before bed','Paper book, not a screen',4],['Mute one group chat','During homework hours',5],['Unfollow 3 accounts that drain you','Once, then notice how it feels',1]];
+const moods={
+ happy:['happy','ping','Love that for you.','Notice what helped today: people, music, time outside. I\'ll remember it as a good-day pattern.'],
+ calm:['calm','','Calm looks good on you.','Keep it going. Maybe save scrolling for later and enjoy this moment a bit longer.'],
+ tired:['tired','zz','Tired is your body talking.','Try putting your phone across the room for 20 minutes. A lavender chamomile tea could help you wind down.'],
+ meh:['meh','','Meh days count too.','No need to fix it. Want to try a song you love or a one-minute breather with me?'],
+ sad:['sad','','Thanks for telling me.','It\'s okay to not be okay. Text someone you trust instead of scrolling, or step outside for a few minutes. If it feels like too much, call or text 988 anytime in the U.S.']};
+const tags=['School','Friends','Family','Sleep','Social media','Gaming','Outside','Sports','Music','Body'];
+const teas=[
+ {n:'Classic chamomile & honey',t:5,temp:'just off the boil',c:'#f2e7a6',ing:['1 tbsp dried chamomile flowers (or 1 tea bag)','1 cup (8 oz) hot water','1 tsp honey','1 thin slice of lemon (optional)'],
+  st:['Heat the water until it just starts to boil, then let it sit for 30 seconds.','Pour it over the chamomile in a mug and cover it with a small plate.','Steep 5 minutes, then strain.','Stir in honey and add lemon if you like.'],why:'Ping\'s own flower. Covering the mug keeps the gentle, apple-like smell in.'},
+ {n:'Fresh peppermint',t:6,temp:'boiling',c:'#cfe3b8',ing:['8 to 10 fresh mint leaves (or 1 tsp dried)','1 cup (8 oz) boiling water','1 tsp honey (optional)'],
+  st:['Gently crush the leaves between your fingers to wake up the smell.','Pour boiling water over them.','Steep 5 to 7 minutes.','Strain, sweeten if you want, and sip slowly.'],why:'Cool, fresh and caffeine-free. Nice for a homework break.'},
+ {n:'Lemon balm & ginger',t:7,temp:'boiling',c:'#e8e3a0',ing:['1 tbsp fresh lemon balm leaves (or 1 tsp dried)','3 thin slices of fresh ginger','1 cup (8 oz) boiling water','1 tsp honey'],
+  st:['Put the lemon balm and ginger in your mug.','Pour boiling water over them.','Steep 5 to 10 minutes. Longer means more ginger kick.','Strain and stir in honey.'],why:'Lemon balm is in the mint family and has a soft lemony taste. Ginger adds warmth.'},
+ {n:'Lavender chamomile dream',t:5,temp:'just off the boil',c:'#ddd6ec',ing:['1 tsp dried chamomile','½ tsp dried culinary lavender','1 cup (8 oz) hot water','1 tsp honey or a splash of warm milk'],
+  st:['Add the chamomile and lavender to a tea strainer.','Pour hot water over them and cover.','Steep 5 minutes. Lavender gets bitter if it steeps too long.','Strain and add honey or milk.'],why:'A bedtime cup. Use culinary-grade lavender, and a little goes a long way.'},
+ {n:'Warm honey lemon',t:3,temp:'hot, not boiling',c:'#f6e08f',ing:['Juice of ½ lemon','1 cup (8 oz) hot water','1 to 2 tsp honey','1 cinnamon stick (optional)'],
+  st:['Squeeze the lemon into a mug.','Add hot water and the cinnamon stick.','Let it sit 3 minutes so the cinnamon can steep.','Stir in honey until it melts.'],why:'No tea leaves needed. Great when you just want something warm to hold.'},
+ {n:'Iced chamomile cooler',t:5,temp:'just off the boil',c:'#d6e6e0',ing:['2 tbsp dried chamomile (or 2 tea bags)','1 cup (8 oz) hot water','A glass of ice','A splash of apple juice or a few fresh berries'],
+  st:['Steep the chamomile in hot water for 5 minutes. It\'s extra strong because the ice will melt.','Strain and let it cool for a few minutes.','Pour it over a full glass of ice.','Top with apple juice or berries and stir.'],why:'For warm days. Take it outside and drink it without your phone.'}];
+const quotes={'11:11':'Make a wish for future you. What would make tomorrow a little lighter?','3:33':'Unclench your jaw. Drop your shoulders. You\'re doing fine.','9:09':'Notice three things you can hear right now.','12:34':'One step at a time. That\'s still moving forward.'};
+const nudgeTxt={soft:'Ping here. You\'ve been on TikTok for 30 minutes. Still enjoying it? Either answer is okay.',playful:'30 minutes of TikTok! Your thumbs might want a stretch. Wanna take five?',minimal:'30 min on TikTok. Pause?'};
+
+/* ---------- navigation ---------- */
+const tabs=[['today','Today'],['time','Screen time'],['goals','Goals'],['focus','Focus'],['insights','Insights']];
+const screens=['welcome','today','time','goals','focus','insights','checkin','nudges','teas'];
+let cur='welcome',onb=0,teaI=null;
+$('tabs').innerHTML=tabs.map(([k,n])=>`<button type="button" data-go="${k}">${svg(k)}${n}</button>`).join('');
+$('jump').innerHTML=[['today','Today'],['checkin','Mood check-in'],['time','Screen time'],['goals','Goals'],['nudges','Nudges'],['focus','Focus mode'],['insights','Insights'],['teas','Tea recipes']].map(([k,n])=>`<button type="button" data-go="${k}">${n}</button>`).join('');
+function go(k,push=true){
+  if(k.startsWith('tea-')){teaI=+k.slice(4);if(!teas[teaI])teaI=0;k='tea'}
+  else if(!screens.includes(k))k='today';
+  cur=k;render();$('view').scrollTop=0;
+  if(push){const h=k==='tea'?'tea-'+teaI:k;if(location.hash!=='#'+h)history.replaceState(null,'','#'+h)}
+}
+function render(){
+  const dark=cur==='welcome';
+  $('app').classList.toggle('dark',dark);$('app').classList.toggle('td',cur==='today');$('tabs').classList.toggle('hide',dark);
+  const map={today:'today',time:'time',goals:'goals',focus:'focus',insights:'insights',checkin:'today',nudges:'today',teas:'today',tea:'today'};
+  $('tabs').querySelectorAll('button').forEach(b=>b.dataset.go===map[cur]?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('view').innerHTML=V[cur]();
+  if(cur==='focus')paintFocus();
+  if(cur==='tea')paintTea();
+}
+const head=(t,back='today',extra='')=>`<div class="bar"><div style="display:flex;align-items:center;gap:10px">${back?`<button class="ib" type="button" data-go="${back}" aria-label="Back">${svg('back')}</button>`:''}<h2>${t}</h2></div>${extra}</div>`;
+
+/* ---------- screens ---------- */
+const V={};
+V.welcome=()=>{
+  const dots=`<div class="steps">${[0,1,2].map(i=>`<i class="${i===onb?'on':''}"></i>`).join('')}</div>`;
+  if(onb===0)return `<div class="onb"><div class="grow"></div><div class="bigping bob">${ping('happy','ping')}</div>
+   <h2>Hi, I'm Ping.</h2><p>I'm your balance buddy. I'm not here to take your phone away or make you feel bad. I'll just check in now and then, like a friend would.</p>
+   <p style="font:400 30px/1 'Instrument Serif',serif;margin:6px 0 0">you good?</p><div class="grow"></div>${dots}
+   <button class="btn b w" type="button" data-act="next">Nice to meet you</button><button class="skip" type="button" data-act="finish">Skip intro</button></div>`;
+  if(onb===1)return `<div class="onb"><div style="width:90px">${ping('dot','spark')}</div><h2>What do you want more of?</h2>
+   <p class="note">Pick as many as you like. I'll shape your insights and goals around them.</p>
+   <div class="chips" data-group="wants">${['Better sleep','Focus for school','Less doomscrolling','Time outside','Calmer mood','Time with friends','Creative time'].map(w=>`<button type="button" class="chip" data-want="${w}" aria-pressed="${st.wants.includes(w)}">${w}</button>`).join('')}</div>
+   <label style="display:block;margin:20px 0 6px">What should I call you?</label><input type="text" id="nm" value="${esc(st.name)}" maxlength="20" autocomplete="off">
+   <div class="grow"></div>${dots}<button class="btn b w" type="button" data-act="next">Next</button></div>`;
+  return `<div class="onb"><div style="width:90px">${ping('calm','phones')}</div><h2>How should I nudge you?</h2>
+   <div class="chips" style="margin-bottom:8px">${[['soft','Soft'],['playful','Playful'],['minimal','Minimal']].map(([k,n])=>`<button type="button" class="chip" data-tone="${k}" aria-pressed="${st.tone===k}">${n}</button>`).join('')}</div>
+   <p class="note" id="tonePrev">"${nudgeTxt[st.tone]}"</p>
+   <label class="set"><div><b>Mindful Moments</b><span>A tiny pause at 11:11. Make a wish, take a breath.</span></div><input class="sw" type="checkbox" data-n="mm" ${st.nud.mm?'checked':''}></label>
+   <label class="set"><div><b>Quiet hours</b><span>No nudges 11 PM to 7 AM.</span></div><input class="sw" type="checkbox" data-n="quiet" ${st.nud.quiet?'checked':''}></label>
+   <p class="note">Your screen time stays on this phone. BalanceMe never shares it with parents, schools or anyone else.</p>
+   <div class="grow"></div>${dots}<button class="btn b w" type="button" data-act="finish">Let's go</button></div>`;
+};
+V.today=()=>{
+  const m=st.mood?moods[st.mood]:null;
+  const g=goals.filter(x=>!x.p).slice(0,2);
+  const next=Object.keys(st.mmt).filter(k=>st.mmt[k]);
+  return `<div class="hero"><div class="top"><div><div style="font-size:13px;opacity:.8">Sunday, Dec 6</div><h2>Hey ${esc(st.name)}</h2></div>
+   <button class="ib" type="button" data-go="nudges" aria-label="Nudges and settings">${svg('bell')}</button></div>
+   <div class="greet"><div class="bob">${ping(m?m[0]:'dot',m?m[1]:'ping')}</div><div>
+   <div class="bub">${m?`<strong>${m[2]}</strong>Checked in ${st.checkins.length} time${st.checkins.length>1?'s':''} today.`:'<strong>you good?</strong>Tap to tell me how you feel.'}</div>
+   <button class="btn b" type="button" data-go="checkin">${m?'Check in again':'Check in'}</button></div></div></div>
+   ${focusPill()}
+   <button class="card" type="button" data-go="time" style="width:100%;text-align:left;border:0;display:block"><div class="lbl"><span>Screen time today</span><span>See more</span></div>
+   <div class="big">${hm(today)}</div><div style="font-size:13px">About your usual Sunday. Most of it was in the evening.</div>
+   <div class="stack">${cats.map(c=>`<i style="flex:${c[2]};background:${c[1]}"></i>`).join('')}</div>
+   <div class="legend">${cats.slice(0,3).map(c=>`<span><i style="background:${c[1]}"></i>${c[0]} ${hm(c[2])}</span>`).join('')}</div></button>
+   <div class="card"><div class="lbl"><span>This week's goals</span><button type="button" data-go="goals" style="background:none;border:0;padding:0;font-size:13px;text-decoration:underline">All goals</button></div>
+   ${g.map(x=>`<div class="gl"><b style="font-weight:500">${esc(x.n)}</b><div class="dots">${dotRow(x,true)}</div><small style="font-size:12.5px;color:#5b6150">${x.done.filter(Boolean).length} of ${x.t} this week</small></div>`).join('')}</div>
+   <div class="card mini"><div>${ping('dot','spark',false)}</div><div><div class="lbl"><span>Next Mindful Moment</span></div><b style="font:400 26px/1 'Instrument Serif',serif">${st.nud.mm&&next.length?next[0]+(next[0]==='11:11'?' PM':''):'Off'}</b>
+   <div style="font-size:13px">${st.nud.mm&&next.length?'A tiny pause with a breath and a wish.':'Turn it on in Nudges.'}</div>
+   <button class="btn g" type="button" data-demo="mm" style="margin-top:8px;min-height:40px">Preview it</button></div></div>
+   <button class="card mini" type="button" data-go="tea-3" style="width:100%;text-align:left;border:0;background:#ece6c4"><div>${ping('dot','tea',false)}</div><div><div class="lbl"><span>Tonight's tea ritual</span></div><h3>Lavender chamomile dream</h3><div style="font-size:13px">5-minute steep. Phone down while it brews.</div></div></button>
+   <button class="btn g w" type="button" data-go="teas">${svg('cup').replace('<svg','<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"')} All calming tea recipes</button>`;
+};
+const dotRow=(x,small)=>Array.from({length:x.t},(_,i)=>`<i class="${x.done[i]?'on':''}">${small?'':(x.done[i]?'✓':'')}</i>`).join('');
+V.checkin=()=>{
+  const m=st.mood&&st.pick?moods[st.mood]:null;
+  return `${head('Check in')}<div class="bigping">${ping(st.pick?moods[st.pick][0]:'dot',st.pick?moods[st.pick][1]:'ping')}</div>
+   <p style="text-align:center;font:400 28px/1.1 'Instrument Serif',serif;margin:4px 0 0">${st.pick?'Feeling '+st.pick+'.':'you good?'}</p>
+   <div class="moods" role="group" aria-label="Mood">${Object.keys(moods).map(k=>`<button type="button" data-mood="${k}" aria-pressed="${st.pick===k}">${P(moods[k][0],'',false)}${k}</button>`).join('')}</div>
+   ${st.pick?`<div class="lbl" style="margin-bottom:8px"><span>What's affecting it? (optional)</span></div>
+   <div class="chips">${tags.map(t=>`<button type="button" class="chip" data-tag="${t}" aria-pressed="${(st.tags||[]).includes(t)}">${t}</button>`).join('')}</div>
+   <label style="display:block;margin:14px 0 6px;font-size:13px">Anything else? Only you can see this.</label><textarea id="cnote" maxlength="200" placeholder="Big test tomorrow...">${esc(st.cnote||'')}</textarea>
+   ${st.saved?`<div class="resp"><strong>${moods[st.pick][2]}</strong>${moods[st.pick][3]}</div>
+    <div class="row2">${st.pick==='tired'?'<button class="btn" type="button" data-go="tea-3">Make the tea</button>':st.pick==='sad'||st.pick==='meh'?'<button class="btn" type="button" data-demo="mm">Breathe with Ping</button>':'<button class="btn" type="button" data-go="insights">See my patterns</button>'}<button class="btn g" type="button" data-go="today">Done</button></div>`
+   :`<button class="btn w" type="button" data-act="savecheck" style="margin-top:14px">Save check-in</button>`}`:'<p class="note" style="text-align:center">Tap the face that matches you right now. There are no wrong answers.</p>'}`;
+};
+V.time=()=>{
+  const d=st.range==='day',wt=week.reduce((a,w)=>a+w[2],0),avg=Math.round(wt/7),mx=Math.max(...week.map(w=>w[2]));
+  return `${head('Screen time','')}<div class="seg" role="group"><button type="button" data-range="day" aria-pressed="${d}">Today</button><button type="button" data-range="week" aria-pressed="${!d}">This week</button></div>
+  ${d?`<div class="card"><div class="lbl"><span>Sunday so far</span><span>Usual Sunday: 3h 20m</span></div><div class="big">${hm(today)}</div>
+   <div class="hours" aria-label="Screen time by hour">${hours.map((h,i)=>`<i class="${i>=21||i<6?'n':''}" style="height:${h/26*100}%"></i>`).join('')}</div>
+   <div class="axis"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div></div>
+   <div class="trio"><div><b>58</b><span>pickups</span></div><div><b>7:04</b><span>first pickup, AM</span></div><div><b>143</b><span>notifications</span></div></div>
+   <div class="card"><div class="lbl" style="margin-bottom:4px"><span>Where your time went</span></div>${cats.map(c=>`<div class="cat"><span>${c[0]}</span><span>${hm(c[2])}</span><div class="meter"><i style="width:${c[2]/cats[0][2]*100}%;background:${c[1]}"></i></div><small>${c[3]}</small></div>`).join('')}</div>`
+  :`<div class="card"><div class="lbl"><span>Daily average</span><span>Last week: 3h 58m</span></div><div class="big">${hm(avg)}</div>
+   <div class="wk">${week.map(w=>`<div><span>${hm(w[2]).replace(' ','')}</span><i style="height:${w[2]/mx*92}px;${w[0]==='Sun'?'background:var(--olive)':''}"></i>${w[0]}</div>`).join('')}</div></div>
+   <div class="card"><div class="lbl" style="margin-bottom:4px"><span>This week by category</span></div>${weekCats.map((c,i)=>`<div class="cat"><span>${c[0]}</span><span>${hm(c[1])}</span><div class="meter"><i style="width:${c[1]/weekCats[0][1]*100}%;background:${cats[i][1]}"></i></div></div>`).join('')}</div>`}
+  <div class="card mini" style="background:var(--olive);color:var(--butter)"><div>${ping('calm','',false)}</div><div><b style="font-weight:500">Notice, don't judge.</b><div style="font-size:13px">Numbers are just information. Messaging friends and doing homework count as screen time too, and that's fine.</div></div></div>
+  <button class="btn g w" type="button" data-go="insights">How does this connect to my mood?</button>`;
+};
+V.goals=()=>`${head('Goals','',`<button class="ib" type="button" data-act="add" aria-label="Add a goal" style="font-size:24px">+</button>`)}
+  <p class="note" style="margin-top:-6px">Flexible goals, at your pace. Missed a day? That's information, not failure.</p>
+  ${goals.map((x,i)=>{const n=x.done.filter(Boolean).length;return `<div class="card goal ${x.p?'paused':''}"><div class="gtop"><div><h3>${esc(x.n)}</h3><div style="font-size:13px;color:#5b6150">${esc(x.d)}</div></div><span class="tag">${x.p?'Paused':n>=x.t?'Done this week':n+' of '+x.t}</span></div>
+   <div class="dots">${dotRow(x)}</div>
+   <div class="row2">${x.p?`<button class="btn g" type="button" data-resume="${i}">Resume</button>`:`<button class="btn" type="button" data-done="${i}" ${x.done.length>=7?'disabled':''}>I did it today</button>`}<button class="btn g" type="button" data-adjust="${i}">Adjust</button></div></div>`}).join('')}
+  <div class="card mini"><div>${ping('happy','ping',false)}</div><div style="font-size:13.5px">Small steps count. Ping celebrates progress, not perfect streaks.</div></div>`;
+const F={len:25,mode:'Homework',left:0,run:false,held:0,iv:null,done:false,allow:{Family:true,'Best friends':true,'Repeated calls':true}};
+V.focus=()=>{
+  if(F.done)return `${head('Focus','')}<div class="bigping">${ping('happy','spark')}</div><h2 style="text-align:center;font-size:36px;margin:6px 0">Nice focus.</h2>
+   <p style="text-align:center">${F.len} minutes of ${F.mode.toLowerCase()}. I held ${F.held} notifications for you. They're waiting, nothing urgent.</p>
+   <div class="lbl" style="justify-content:center;margin:10px 0">How do you feel now?</div><div class="moods">${Object.keys(moods).map(k=>`<button type="button" data-fmood="${k}">${P(moods[k][0],'',false)}${k}</button>`).join('')}</div>
+   <button class="btn g w" type="button" data-act="fagain">Back to focus</button>`;
+  return `${head('Focus','')}
+  <div class="ring"><svg class="r" viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="none" stroke="var(--soft)" stroke-width="12"/><circle id="arc" cx="120" cy="120" r="108" fill="none" stroke="var(--leaf)" stroke-width="12" stroke-linecap="round" stroke-dasharray="678.6" stroke-dashoffset="0"/></svg>
+   <div class="in"><div>${P(F.run?'dot':'calm',F.run?'laptop':'',false)}<div class="t" id="ft">${F.len}:00</div><div style="font-size:13px" id="fsub">${F.run?'':'minutes'}</div></div></div></div>
+  ${F.run?`<p style="text-align:center;margin:0 0 4px">${F.mode} mode is on. <span id="fh">${F.held}</span> notifications held.</p>
+   <p class="note" style="text-align:center">Ending early is okay. Any focus is good focus.</p>
+   <div class="row2"><button class="btn g" type="button" data-act="fend">End session</button><button class="btn g" type="button" data-act="fskip" title="Prototype shortcut">Skip ahead (demo)</button></div>`
+  :`<div class="presets">${[15,25,45,60].map(n=>`<button type="button" class="chip" data-len="${n}" aria-pressed="${F.len===n}">${n} min</button>`).join('')}</div>
+   <div class="chips" style="margin-bottom:12px">${['Homework','Reading','Create','Rest'].map(n=>`<button type="button" class="chip" data-mode="${n}" aria-pressed="${F.mode===n}">${n}</button>`).join('')}</div>
+   <div class="card" style="padding:4px 16px"><div class="lbl" style="padding-top:10px"><span>Still let through</span></div>${Object.keys(F.allow).map(k=>`<label class="set"><div><b>${k}</b></div><input class="sw" type="checkbox" data-allow="${k}" ${F.allow[k]?'checked':''}></label>`).join('')}</div>
+   <button class="btn w" type="button" data-act="fstart">Start focus</button>`}`;
+};
+function paintFocus(){if(!F.run||F.done)return;const t=$('ft'),a=$('arc');if(!t)return;const m=Math.floor(F.left/60),s=F.left%60;t.textContent=`${m}:${String(s).padStart(2,'0')}`;a.style.strokeDashoffset=678.6*(1-F.left/(F.len*60));$('fsub').textContent='left';$('fh').textContent=F.held}
+const focusPill=()=>F.run?`<button class="focusbar" type="button" data-go="focus"><span>${F.mode} focus is on</span><b id="fpill">${Math.ceil(F.left/60)} min left</b></button>`:'';
+function stopFocus(done){clearInterval(F.iv);F.run=false;F.done=done;if(cur==='focus'||done)go('focus')}
+V.nudges=()=>`${head('Nudges')}<p class="note" style="margin-top:-6px">Gentle reminders you choose. Turn anything off anytime.</p>
+  <div class="card" style="padding:4px 16px">${[['checkin','"you good?" check-ins','Twice a day, when you\'ve been on your phone a while'],['scroll','Scroll pause','After 30 minutes in one app'],['wind','Wind-down reminder','10:30 PM on school nights'],['quiet','Quiet hours','No nudges 11 PM to 7 AM'],['mm','Mindful Moments','A tiny pause at magic times']].map(([k,b,s])=>`<label class="set"><div><b>${b}</b><span>${s}</span></div><input class="sw" type="checkbox" data-n="${k}" ${st.nud[k]?'checked':''}></label>`).join('')}</div>
+  <div class="card"><div class="lbl" style="margin-bottom:8px"><span>Mindful Moment times</span></div><div class="chips">${Object.keys(st.mmt).map(k=>`<button type="button" class="chip" data-mmt="${k}" aria-pressed="${st.mmt[k]}">${k}</button>`).join('')}</div>
+   <p class="note" style="margin-bottom:0">"${quotes['11:11']}"</p></div>
+  <div class="card"><div class="lbl" style="margin-bottom:8px"><span>Ping's tone</span></div><div class="chips">${[['soft','Soft'],['playful','Playful'],['minimal','Minimal']].map(([k,n])=>`<button type="button" class="chip" data-tone="${k}" aria-pressed="${st.tone===k}">${n}</button>`).join('')}</div>
+   <p class="note" id="tonePrev" style="margin-bottom:0">"${nudgeTxt[st.tone]}"</p></div>
+  <div class="row2"><button class="btn" type="button" data-demo="nudge">Preview a nudge</button><button class="btn g" type="button" data-demo="mm">Preview 11:11</button></div>
+  <button class="btn g w" type="button" data-demo="onb" style="margin-top:10px">Replay the intro</button>`;
+V.insights=()=>{
+  const all=week.map(w=>w[0]==='Sun'?[w[0],st.mood,w[2]]:w);
+  const ti=week.filter(w=>w[1]==='tired').map(w=>w[2]),ot=week.filter(w=>w[1]&&w[1]!=='tired').map(w=>w[2]);
+  const diff=Math.round(ti.reduce((a,b)=>a+b,0)/ti.length-ot.reduce((a,b)=>a+b,0)/ot.length);
+  const mx=Math.max(...all.map(w=>w[2]));
+  return `${head('Insights','')}<p class="note" style="margin-top:-6px">Your moods and screen habits, side by side. Patterns, not grades.</p>
+  <div class="card"><div class="lbl"><span>Mood and screen time this week</span></div>
+   <div class="wk" style="height:190px">${all.map(w=>`<div>${w[1]?P(moods[w[1]][0],'',false):'<span class="none" style="display:block;width:26px;height:26px;border:1.5px dashed #b9b17f;border-radius:50%"></span>'}<i style="height:${w[2]/mx*100}px;background:${w[1]==='tired'||w[1]==='sad'?'#a9b38a':'var(--leaf)'}"></i>${w[0]}</div>`).join('')}</div>
+   ${st.mood?'':'<p class="note" style="margin-bottom:0">Check in today to fill in Sunday.</p>'}</div>
+  <div class="card pat">${P('tired','zz',false)}<div><b>Tired days ran about ${hm(diff)} longer.</b><span style="font-size:13px">Wednesday and Saturday were your tired days, and most of the extra time was after 11 PM. Your "phone sleeps outside my room" goal could help here.</span></div></div>
+  <div class="card pat">${P('happy','',false)}<div><b>"Outside" shows up on your happy days.</b><span style="font-size:13px">You tagged time outside on both happy check-ins this week. Want a 10-minute walk today?</span></div></div>
+  <div class="card pat">${P('dot','',false)}<div><b>Most pickups happen 3 to 5 PM.</b><span style="font-size:13px">Right after school. That's normal decompress time. A snack and tea break might feel even better.</span></div></div>
+  <div class="card"><h3>Weekly reflection</h3><p style="font-size:13px;margin:4px 0 10px">What's one thing your phone helped with this week, and one thing it got in the way of?</p>
+   <textarea id="refl" maxlength="300" placeholder="It helped me...">${esc(st.reflect)}</textarea><button class="btn w" type="button" data-act="refl" style="margin-top:10px">Save reflection</button></div>`;
+};
+V.teas=()=>`${head('Calming teas')}<p class="note" style="margin-top:-6px">Taking a break can be a small screen-free ritual. Start the steep timer, then put your phone down.</p>
+  ${teas.map((t,i)=>`<button class="tea" type="button" data-go="tea-${i}"><div class="sw2" style="background:${t.c}">${P(i%2?'calm':'dot','',false)}</div><div><h3>${t.n}</h3><span>${t.t} min steep · ${t.temp}</span></div><span aria-hidden="true">›</span></button>`).join('')}`;
+const T={left:0,iv:null,i:null};
+const tips=['Phone face down. Look out a window.','Notice the smell of the steam.','Roll your shoulders back a few times.','Breathe in for 4, out for 6.'];
+V.tea=()=>{const t=teas[teaI];return `${head('Tea','teas')}<div class="card tdet" style="background:${t.c}"><div style="width:140px;margin:0 auto">${ping('dot','tea',false)}</div><h3 style="font-size:32px;text-align:center">${t.n}</h3>
+  <p style="text-align:center;font-size:13px;margin:4px 0 0">Steep ${t.t} min · Water ${t.temp}</p></div>
+  <div class="card steep"><output id="tt">${T.i===teaI&&T.iv?'':t.t+':00'}</output><div class="note" id="ttip" aria-live="polite">${T.i===teaI&&T.iv?'':'Ready when you are.'}</div><button class="btn w" type="button" data-act="steep" id="tbtn">${T.i===teaI&&T.iv?'Stop':'Start steep timer'}</button></div>
+  <div class="card tdet"><h4>You need</h4><ul>${t.ing.map(x=>`<li>${x}</li>`).join('')}</ul><h4>Steps</h4><ol>${t.st.map(x=>`<li>${x}</li>`).join('')}</ol><p style="font-style:italic;font-size:13.5px;margin:10px 0 0">${t.why}</p></div>`};
+function paintTea(){if(T.i!==teaI||!T.iv)return;$('tt').textContent=Math.floor(T.left/60)+':'+String(T.left%60).padStart(2,'0');$('ttip').textContent=tips[Math.floor((teas[teaI].t*60-T.left)/30)%tips.length]}
+
+/* ---------- overlays ---------- */
+let bt;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+function banner(title,body,btns){const b=$('banner');b.innerHTML=`<div class="h">${P('happy','',false)}<span><b style="color:var(--ink);font-weight:500">BalanceMe</b> · ${title}</span><span>now</span></div><p>${body}</p><div class="row2">${btns}</div>`;b.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('on'),9000)}
+const hideBanner=()=>$('banner').classList.remove('on');
+function sheet(html){$('sheetIn').innerHTML=html;$('sheet').classList.add('on');$('sheetIn').querySelector('button')?.focus()}
+const closeSheet=()=>$('sheet').classList.remove('on');
+let mmRun=0;
+async function mindful(t='11:11'){
+  hideBanner();const run=++mmRun;$('clock').textContent=t;
+  const m=$('mm');m.innerHTML=`<div style="font-size:13px;opacity:.8">Mindful Moment</div><div class="clk">${t}</div><p>${quotes[t]||quotes['11:11']}</p>
+   <div class="br"><i id="brr"></i>${P('calm','',false)}</div><div class="cue" id="bcue">Breathe with me.</div>
+   <div class="row2" style="width:100%"><button class="btn b" type="button" data-act="mmgo" id="mmgo">Start a 3-breath pause</button></div><button class="skip" type="button" data-act="mmclose">Not now</button>`;
+  m.classList.add('on');$('mmgo').focus();
+}
+async function breathe(){
+  const run=++mmRun,w=ms=>new Promise(r=>setTimeout(r,ms)),r=$('brr'),c=$('bcue'),g=$('mmgo');if(!r)return;g.disabled=true;
+  for(let i=1;i<=3;i++){if(run!==mmRun)return;r.style.transitionDuration='4s';r.style.transform='scale(1)';c.textContent=`Breathe in… (${i} of 3)`;await w(4000);if(run!==mmRun)return;
+    c.textContent='Hold…';await w(2000);if(run!==mmRun)return;r.style.transitionDuration='6s';r.style.transform='scale(.6)';c.textContent='Breathe out slowly…';await w(6000)}
+  if(run!==mmRun)return;c.textContent='Nice. you good?';g.disabled=false;g.textContent='Done';g.dataset.act='mmclose';
+}
+const closeMM=()=>{mmRun++;$('mm').classList.remove('on');tick()};
+const demos={
+ mm(){banner('Mindful Moment','<b>11:11 · make a wish</b>Tap for a one-minute breather. Or ignore me, that\'s fine too.',`<button class="btn" type="button" data-demo="mmopen">Open</button><button class="btn g" type="button" data-act="hb">Later</button>`)},
+ mmopen(){mindful('11:11')},
+ nudge(){banner('Scroll pause',`${nudgeTxt[st.tone]}`,`<button class="btn g" type="button" data-act="keep">Keep going</button><button class="btn" type="button" data-act="brk">5-min break</button>`)},
+ wind(){banner('Wind-down','<b>It\'s 10:30. Start winding down?</b>Lavender chamomile takes 5 minutes. I\'ll hold your notifications till morning.',`<button class="btn" type="button" data-act="windgo">Make tea</button><button class="btn g" type="button" data-act="hb">Not tonight</button>`)},
+ onb(){onb=0;closeSheet();go('welcome')}
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go){hideBanner();closeSheet();if(d.go==='checkin'){st.pick=null;st.saved=false;st.tags=[];st.cnote=''}if(cur==='welcome'&&d.go!=='welcome')onb=0;go(d.go);return}
+  if(d.demo){demos[d.demo]();return}
+  const a=d.act;
+  if(a==='next'){if(onb===1)st.name=($('nm').value.trim()||'friend').slice(0,20);onb++;render();return}
+  if(a==='finish'){const n=$('nm');if(n)st.name=n.value.trim()||'friend';go('today');toast(`Welcome, ${st.name}. I'm glad you're here.`);return}
+  if(d.want){const w=d.want,i=st.wants.indexOf(w);i<0?st.wants.push(w):st.wants.splice(i,1);b.setAttribute('aria-pressed',i<0);return}
+  if(d.tone){st.tone=d.tone;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('tonePrev').textContent=`"${nudgeTxt[st.tone]}"`;return}
+  if(d.mood){st.pick=d.mood;st.saved=false;const n=$('cnote');if(n)st.cnote=n.value;render();return}
+  if(d.tag){st.tags=st.tags||[];const i=st.tags.indexOf(d.tag);i<0?st.tags.push(d.tag):st.tags.splice(i,1);b.setAttribute('aria-pressed',i<0);return}
+  if(a==='savecheck'){st.cnote=$('cnote').value;st.mood=st.pick;st.saved=true;st.checkins.push({m:st.pick,tags:[...(st.tags||[])],note:st.cnote});render();$('view').scrollTop=9999;return}
+  if(d.range){st.range=d.range;render();return}
+  if(d.done!==undefined){const g=goals[+d.done];g.done.push(1);const n=g.done.filter(Boolean).length;render();toast(n>=g.t?`${n} of ${g.t}. Goal met this week!`:`Nice. ${n} of ${g.t}. That counts.`);return}
+  if(d.resume!==undefined){goals[+d.resume].p=false;render();toast('Welcome back to this one.');return}
+  if(d.adjust!==undefined){const i=+d.adjust,g=goals[i];sheet(`<h3>Adjust goal</h3><p style="font-size:13.5px;margin:0 0 6px">${esc(g.n)}</p><p class="note">Life changes. Your goals can too.</p>
+    <div class="lbl" style="justify-content:center">Days per week</div><div class="step"><button class="ib" type="button" data-step="-1" aria-label="Fewer days">−</button><output id="sv">${g.t}</output><button class="ib" type="button" data-step="1" aria-label="More days">+</button></div>
+    <div class="row2" style="margin-top:14px"><button class="btn" type="button" data-save="${i}">Save</button><button class="btn g" type="button" data-pause="${i}">${g.p?'Resume':'Pause for now'}</button></div>
+    <button class="skip" type="button" data-remove="${i}" style="color:var(--ink);width:100%">Remove goal</button>`);return}
+  if(d.step){const o=$('sv');o.textContent=Math.min(7,Math.max(1,+o.textContent+ +d.step));return}
+  if(d.save!==undefined){goals[+d.save].t=+$('sv').textContent;closeSheet();render();toast('Goal updated.');return}
+  if(d.pause!==undefined){const g=goals[+d.pause];g.p=!g.p;closeSheet();render();toast(g.p?'Paused. No pressure.':'Resumed.');return}
+  if(d.remove!==undefined){goals.splice(+d.remove,1);closeSheet();render();toast('Goal removed.');return}
+  if(a==='add'){sheet(`<h3>Add a goal</h3><p class="note">Start small. You can adjust it anytime.</p>${templates.map((t,i)=>`<button class="card" type="button" data-tpl="${i}" style="width:100%;text-align:left;border:0;display:block"><b style="font-weight:500">${t[0]}</b><div style="font-size:13px;color:#5b6150">${t[1]} · ${t[2]}x a week</div></button>`).join('')}<button class="btn g w" type="button" data-act="close">Cancel</button>`);return}
+  if(d.tpl!==undefined){const t=templates[+d.tpl];goals.push({n:t[0],d:t[1],t:t[2],done:[],p:false});closeSheet();render();$('view').scrollTop=9999;toast('Goal added. You got this.');return}
+  if(a==='close'){closeSheet();return}
+  if(d.len){F.len=+d.len;render();return}
+  if(d.mode){F.mode=d.mode;render();return}
+  if(d.allow){return}
+  if(a==='fstart'){F.run=true;F.done=false;F.left=F.len*60;F.held=0;render();F.iv=setInterval(()=>{F.left--;if(F.left%97===0)F.held++;if(cur==='focus')paintFocus();const p=$('fpill');if(p)p.textContent=Math.ceil(F.left/60)+' min left';if(F.left<=0){stopFocus(true)}},1000);return}
+  if(a==='fskip'){F.held+=6;F.left=1;return}
+  if(a==='fend'){clearInterval(F.iv);F.run=false;F.done=false;render();toast('Session ended. Any focus is good focus.');return}
+  if(a==='fagain'){F.done=false;render();return}
+  if(d.fmood){st.mood=d.fmood;st.checkins.push({m:d.fmood,tags:['After focus']});F.done=false;go('today');toast('Logged. Thanks for checking in.');return}
+  if(a==='refl'){st.reflect=$('refl').value;toast('Saved. Only you can see this.');return}
+  if(a==='steep'){
+    if(T.iv&&T.i===teaI){clearInterval(T.iv);T.iv=null;render();return}
+    clearInterval(T.iv);T.i=teaI;T.left=teas[teaI].t*60;b.textContent='Stop';paintTea();
+    T.iv=setInterval(()=>{T.left--;if(cur==='tea')paintTea();if(T.left<=0){clearInterval(T.iv);T.iv=null;banner('Tea timer','<b>Your tea is ready.</b>Enjoy it screen-free. I\'ll be here.',`<button class="btn" type="button" data-act="hb">Thanks, Ping</button>`);if(cur==='tea')render()}},1000);return}
+  if(a==='hb'){hideBanner();return}
+  if(a==='keep'){hideBanner();toast('Enjoy! I won\'t ask again for an hour.');return}
+  if(a==='brk'){hideBanner();go('teas');toast('Break time. Pick a tea or just stretch.');return}
+  if(a==='windgo'){hideBanner();go('tea-3');return}
+  if(a==='mmgo'){breathe();return}
+  if(a==='mmclose'){closeMM();return}
+  if(d.mmt){st.mmt[d.mmt]=!st.mmt[d.mmt];b.setAttribute('aria-pressed',st.mmt[d.mmt]);return}
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.n)st.nud[t.dataset.n]=t.checked;if(t.dataset.allow)F.allow[t.dataset.allow]=t.checked});
+$('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeSheet();if($('mm').classList.contains('on'))closeMM();hideBanner()}});
+function tick(){if($('mm').classList.contains('on'))return;const d=new Date();$('clock').textContent=`${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`}
+tick();setInterval(tick,15000);
+document.querySelectorAll('[data-p]').forEach(el=>el.innerHTML=ping(el.dataset.p,'',false));
+const h0=location.hash.slice(1);
+go(h0&&h0!=='welcome'&&(screens.includes(h0)||/^tea-\d$/.test(h0))?h0:'welcome',!!h0);
+document.getElementById('bmReset').addEventListener('click',ev=>{ev.stopPropagation();st=structuredClone(S0);try{localStorage.removeItem(KEY)}catch(e){}location.hash='';location.reload()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==(cur==='tea'?'tea-'+teaI:cur))go(h,false)});
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>

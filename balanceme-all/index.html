@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BalanceMe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, friendly, never preachy; "you good?" energy
+   IDEA: a walk from awareness to reflection to education to action, with a chamomile friend
+   PICTURE: Ping, drawn from the sticker sheet, beside big nature photo blocks
+   COLOUR and TYPE: forest #10200f, olive #4b5228, butter #e8dc9c, cream; tall serif headings + monospace body (Adrian's Squarespace draft)
+   LAYOUT: one landing page, 7 numbered sections + footer, alternating forest/olive/butter bands */
+:root{color-scheme:dark;--forest:#10200f;--olive:#4b5228;--butter:#e8dc9c;--cream:#f6f0cf;--ink:#10200f;--leaf:#4f9a34;--sun:#f2cf2e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--forest);color:var(--butter);font:15.5px/1.7 "IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+h1,h2,h3{font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(44px,6.2vw,80px)}
+h3{font-size:clamp(28px,3vw,38px)}
+p{margin:0 0 1em;max-width:64ch}
+a{color:inherit}
+.band{padding:clamp(48px,7vw,110px) max(5vw,18px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{display:flex;align-items:baseline;gap:14px;font-size:14px;margin-bottom:14px;opacity:.85}
+.num b{font:400 28px/1 "Instrument Serif",serif}
+.lede{font-size:17px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;border-radius:999px;background:var(--butter);color:var(--ink);border:0;font:500 15px "IBM Plex Mono",monospace;text-decoration:none;cursor:pointer;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.dark{background:var(--forest);color:var(--butter)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[data-ping]{display:block}[data-ping] svg{width:100%;height:auto;display:block}
+.butter{background:var(--butter);color:var(--ink)}
+.olive{background:var(--olive)}
+
+header{position:sticky;top:0;z-index:20;background:var(--forest);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:14px max(3vw,18px)}
+.logo{font:400 34px/1 "Instrument Serif",serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo span{width:42px;display:block}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+nav a{text-decoration:none;text-transform:uppercase;font-size:14px;padding:8px 0;border-bottom:1.5px solid transparent}
+nav a:hover{border-color:var(--butter)}
+
+.ph{position:relative;background:linear-gradient(160deg,#2d4a26,#16301a 55%,#3c4a1f);display:flex;align-items:flex-end;overflow:hidden}
+.ph::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(232,220,156,.06) 0 2px,transparent 2px 18px)}
+.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.ph.has-img>img{opacity:1}.ph.has-img::before,.ph.has-img>span{display:none}
+.ph span{position:relative;color:var(--butter);margin:14px;padding:6px 12px;border-radius:999px;background:rgba(16,32,15,.75);font-size:13px}
+
+/* 01 hero */
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:min(calc(100vh - 76px),860px)}
+.hero-t{display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,4vw,60px) max(3vw,18px)}
+.hero h1{font-size:clamp(76px,12vw,190px);line-height:.86;text-align:center}
+.hero-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:18px;margin-top:clamp(28px,4vw,56px);font-size:clamp(18px,1.8vw,24px)}
+.hero .ph{min-height:420px}
+.hero-ping{position:absolute;right:6%;bottom:8%;width:min(44%,260px);filter:drop-shadow(0 14px 22px rgba(0,0,0,.35));animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.bubble{position:absolute;right:calc(6% + min(30%,170px));bottom:calc(8% + min(34%,200px));background:var(--cream);color:var(--ink);padding:10px 18px;border-radius:22px 22px 4px 22px;font-size:17px}
+
+/* 02 wellness */
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,5vw,80px);align-items:end}
+.topics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:48px}
+.topic{border-top:2px solid var(--ink);padding-top:16px;font-size:14.5px}
+.topic h3{font-size:30px;margin-bottom:10px}
+.topic .fact{display:block;margin-top:10px;font-size:13px;opacity:.8}
+.callout{margin-top:56px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--forest);color:var(--butter);border-radius:28px;padding:clamp(20px,3vw,40px)}
+.callout span{width:clamp(90px,12vw,150px);display:block}
+.callout p{font:400 clamp(26px,3vw,40px)/1.1 "Instrument Serif",serif;margin:0;max-width:none}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:56px}
+.pillars .ph{aspect-ratio:1/.85}
+.pillars h3{text-align:center;margin:24px 0 12px;font-size:clamp(36px,3.6vw,52px)}
+.pillars p{font-size:15px}
+
+/* 03 balance */
+.assess{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);align-items:start;margin-top:40px}
+.qs{list-style:none;padding:0;margin:0}
+.qs label{display:flex;gap:16px;align-items:center;padding:16px 4px;border-bottom:1px solid rgba(232,220,156,.3);cursor:pointer;font-size:16px}
+.qs input{appearance:none;width:28px;height:28px;flex:none;border:2px solid var(--butter);border-radius:8px;margin:0;cursor:pointer;display:grid;place-items:center}
+.qs input:checked{background:var(--butter)}
+.qs input:checked::after{content:"";width:12px;height:7px;border:solid var(--ink);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.count{font:400 34px/1.1 "Instrument Serif",serif;margin:22px 0 6px}
+.meter{height:10px;border-radius:9px;background:rgba(232,220,156,.2);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--butter);transition:width .3s}
+.disc{font-size:13px;opacity:.75;margin-top:14px}
+.stage{background:var(--cream);color:var(--ink);border-radius:32px;padding:24px;text-align:center}
+.stage .pg{width:72%;margin:0 auto}
+.stage .pg svg{width:100%;display:block}
+.stage strong{font:400 30px/1.1 "Instrument Serif",serif;display:block;margin:8px 0}
+.stage p{font-size:14.5px;margin:0 auto}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px;align-items:center}
+.moods span{margin-right:6px}
+.moods button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--butter);background:transparent;color:var(--butter);font:inherit;cursor:pointer}
+.moods button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
+
+/* 04 habits */
+.habits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:rgba(232,220,156,.25);border:2px solid rgba(232,220,156,.25);border-radius:22px;overflow:hidden;margin-top:44px}
+.habit{background:var(--forest);padding:28px 26px;display:grid;grid-template-columns:84px 1fr;gap:6px 18px;align-items:start}
+.habit .pg{grid-row:span 3}
+.habit h3{font-size:32px}
+.habit p{margin:0;font-size:15px}
+.habit small{font-size:13.5px;opacity:.85}
+.sub{margin-top:clamp(56px,7vw,96px)}
+.teas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.tea{background:var(--cream);color:var(--ink);border-radius:24px;padding:26px;display:flex;flex-direction:column}
+.tea .ph{height:140px;border-radius:16px;margin:-8px -8px 20px}
+.tea h3{font-size:34px}
+.tea .meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:8px 0 12px;opacity:.8}
+.tea h4{margin:14px 0 4px;font:500 13px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.tea ul,.tea ol{margin:0;padding-left:1.2em;font-size:14.5px}
+.tea li{margin-bottom:4px}
+.tea .why{font-size:14px;margin-top:12px;font-style:italic}
+.timer{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timer .btn{min-height:44px;padding:0 20px;font-size:14px}
+.timer output{font:500 22px "IBM Plex Mono",monospace;white-space:nowrap}
+.timer small{flex-basis:100%;font-size:13px;min-height:1.4em}
+.note{font-size:13.5px;margin-top:24px;opacity:.85;max-width:84ch}
+.breath{margin-top:clamp(56px,7vw,96px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center;background:var(--olive);border-radius:32px;padding:clamp(24px,4vw,56px)}
+.breathe{position:relative;aspect-ratio:1;max-width:380px;width:100%;margin:0 auto;display:grid;place-items:center}
+.ring{position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(232,220,156,.28),rgba(232,220,156,.06));box-shadow:0 0 0 1.5px rgba(232,220,156,.5);transform:scale(.62);transition:transform 4s ease-in-out}
+.breathe>.pg{width:44%;position:relative}.breathe svg{width:100%;display:block}
+.cue{position:absolute;bottom:-4px;left:0;right:0;text-align:center;font-size:17px}
+
+/* 05 ping */
+.ping-top{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center}
+.char{font-family:"Instrument Serif",serif;font-size:1.4em;line-height:1}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px}
+.facts h3{font-size:30px;margin-bottom:10px}
+.facts ul{padding-left:1.1em;margin:0}.facts li{margin-bottom:6px}
+.sheet{background:#fbfaf3;border-radius:28px;padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px;margin-top:56px;color:var(--ink)}
+.sheet figure{margin:0;text-align:center;font-size:13px}
+.sheet svg{width:100%;height:auto;display:block}
+
+/* 06 app */
+.feats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(232px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;margin-top:44px}
+.feat{scroll-snap-align:start}
+.feat h3{font-size:28px;margin-top:18px}
+.feat p{font-size:14px;margin:6px 0 0}
+.phone{background:#0b150a;border-radius:36px;padding:9px;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.screen{background:var(--cream);color:var(--ink);border-radius:28px;padding:16px 13px;font-size:12px;line-height:1.5;height:478px;overflow:hidden;display:flex;flex-direction:column;gap:9px}
+.screen .top{display:flex;justify-content:space-between;font-size:11px;opacity:.6}
+.screen .t{font:400 24px/1 "Instrument Serif",serif}
+.card{background:#fff;border-radius:14px;padding:11px}
+.card b{display:block;font-weight:500}
+.big{font:400 40px/1 "Instrument Serif",serif}
+.row{display:grid;grid-template-columns:52px 1fr 46px;gap:6px;align-items:center;margin-top:6px}
+.row span:last-child{text-align:right;white-space:nowrap}
+.bar{height:8px;border-radius:9px;background:#e5e0c2;overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf);border-radius:9px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.chips span{padding:3px 9px;border-radius:99px;background:#efe9c9;font-size:11px}
+.chips .on{background:var(--forest);color:var(--butter)}
+.notif b{display:block;font-weight:500}.notif{background:rgba(255,255,255,.92);border-radius:14px;padding:10px;display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;box-shadow:0 2px 6px rgba(16,32,15,.1)}
+.lock{background:linear-gradient(170deg,#3b5a2f,#16301a);color:var(--butter)}
+.lock .notif{color:var(--ink)}
+.lock .clock{text-align:center;font:400 52px/1 "Instrument Serif",serif;margin:6px 0}
+.mini{display:flex;gap:6px;margin-top:6px}.mini span{flex:1;text-align:center;padding:5px;border-radius:9px;background:var(--forest);color:var(--butter);font-size:11px}
+.mini span+span{background:#efe9c9;color:var(--ink)}
+.dial{width:150px;height:150px;border-radius:50%;margin:4px auto;border:10px solid #e5e0c2;border-top-color:var(--leaf);border-right-color:var(--leaf);display:grid;place-items:center;font:400 34px/1 "Instrument Serif",serif}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10px;margin-top:6px}
+.week i{display:block;height:var(--h);background:var(--leaf);border-radius:4px;margin:0 auto 3px;width:14px;align-self:end}
+.week div{display:flex;flex-direction:column;justify-content:flex-end;height:70px}
+.arrows{display:none;gap:8px;justify-content:flex-end;margin-top:8px}
+.arrows button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--butter);background:transparent;color:var(--butter);font-size:18px;cursor:pointer}
+.sample{font-size:12.5px;opacity:.7;margin-top:8px}
+
+/* 07 cta */
+.cta{text-align:center}
+.cta .pg{width:min(220px,50%);margin:0 auto 18px}
+.cta h2{font-size:clamp(52px,8vw,110px)}
+.cta p{margin:18px auto 28px;font-size:18px}
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:64px;text-align:left}
+.post{aspect-ratio:4/5;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);background:var(--cream)}
+.post:nth-child(2){background:#fff}.post:nth-child(3){background:#cfd8a8}
+.post p{font:400 clamp(24px,2.6vw,34px)/1.05 "Instrument Serif",serif;margin:0;max-width:none}
+.post .pg{width:46%;align-self:flex-end;margin:0}
+.post small{font-size:12.5px}
+
+footer{padding:60px max(5vw,18px) 36px;background:#0b150a;font-size:14px}
+.fgrid{display:grid;grid-template-columns:1.2fr .8fr 1fr 1.6fr;gap:32px;max-width:1240px;margin:0 auto}
+footer .logo{font-size:44px;margin-bottom:12px}
+footer h4{font:500 13px "IBM Plex Mono",monospace;text-transform:uppercase;margin:0 0 12px;letter-spacing:.04em}
+footer ul{list-style:none;padding:0;margin:0}footer li{margin-bottom:8px}
+footer ol{padding-left:1.2em;margin:0;font-size:13px}footer ol li{margin-bottom:8px}
+.copy{max-width:1240px;margin:40px auto 0;padding-top:20px;border-top:1px solid rgba(232,220,156,.2);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;opacity:.75}
+
+@media(max-width:1320px){.arrows{display:flex}}
+@media(max-width:1000px){
+ .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .habits,.teas{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fgrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:900px){
+ .hero,.split,.assess,.ping-top,.breath{grid-template-columns:1fr}
+ .hero{min-height:0}.hero .ph{min-height:380px}
+ .sheet{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .topics,.habits,.teas,.pillars,.posts,.facts,.fgrid{grid-template-columns:1fr}
+ .pillars .ph{aspect-ratio:16/10}
+ .sheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .callout{grid-template-columns:1fr;text-align:center}.callout span{margin:0 auto}
+ nav{gap:2px 14px}nav a{font-size:12.5px}
+ .logo{font-size:30px}
+}
+.ph.drop{outline:4px dashed var(--sun);outline-offset:-10px}.ph.drop::after{content:"Drop to add photo";position:absolute;inset:0;display:grid;place-items:center;background:rgba(16,32,15,.55);color:var(--butter);font:400 clamp(22px,2.4vw,32px) "Instrument Serif",serif;z-index:3;pointer-events:none}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top"><span class="pg" data-ping="dot" data-noleaf></span>BalanceMe</a>
+  <nav aria-label="Main">
+    <a href="#top">Home</a><a href="#wellness">Digital Wellness</a><a href="#balance">Find Your Balance</a><a href="#ping">Meet Ping</a><a href="#app">Our App</a>
+  </nav>
+</header>
+
+<main id="top">
+<!-- 01 hero -->
+<section class="hero">
+  <div class="hero-t">
+    <h1>Disconnect<br>to<br>Reconnect</h1>
+    <div class="hero-row">
+      <span>Take back your time.</span>
+      <a class="btn" href="#balance">Find Your Balance</a>
+    </div>
+  </div>
+  <div class="ph" data-img="hero"><span>Photo placeholder: forest path</span>
+    <div class="bubble">you good?</div>
+    <div class="hero-ping" data-ping="happy" data-x="ping"></div>
+  </div>
+</section>
+
+<!-- 02 wellness -->
+<section class="band butter" id="wellness">
+  <div class="wrap">
+    <div class="split">
+      <div><div class="num"><b>02</b>Education and awareness</div><h2>What is digital wellness?</h2></div>
+      <div><p>Digital wellness is having a healthy relationship with technology. It means your phone, apps and feeds support your life instead of running it. It's about noticing how tech affects your mood, sleep, focus and relationships, then making choices that feel good to you.</p>
+      <p style="margin:0">BalanceMe is not about getting rid of technology. Tech helps us learn, create and stay close to friends. The goal is to use it <em>on purpose</em>.</p></div>
+    </div>
+    <div class="topics">
+      <div class="topic"><h3>Screen time</h3>Not all screen time is equal. A video call with a friend or a school project feels very different from scrolling on autopilot. What matters most is how you use your time and how you feel after.<span class="fact">Nearly half of U.S. teens say they're online "almost constantly." (Pew Research Center, 2024)</span></div>
+      <div class="topic"><h3>Social media</h3>Social media can connect and inspire you. It can also bring comparison, pressure and FOMO. Noticing which accounts lift you up and which drain you is a big first step.<span class="fact">The U.S. Surgeon General's 2023 advisory calls for safer, healthier social media use for young people.</span></div>
+      <div class="topic"><h3>Emotional well-being</h3>Your feed affects your feelings, and your feelings affect how you use your feed. Checking in with your mood helps you spot that loop and break it when you need to.</div>
+      <div class="topic"><h3>Sleep</h3>Late-night scrolling and notifications can push bedtime later and make sleep lighter. Putting screens away before bed gives your brain time to wind down.<span class="fact">Teens 13 to 18 need 8 to 10 hours of sleep a night. (American Academy of Sleep Medicine)</span></div>
+      <div class="topic"><h3>Concentration</h3>Every ping pulls your attention away, and it takes time to get back into what you were doing. Fewer interruptions make homework faster and hobbies more fun.</div>
+    </div>
+    <div class="callout"><span class="pg" data-ping="happy" data-x="ping"></span><p>Your phone isn't the enemy. BalanceMe helps you notice, choose and feel good about how you use it.</p></div>
+    <div class="pillars">
+      <article><div class="ph" data-img="awareness"><span>Photo placeholder: green hills</span></div><h3>Awareness</h3>
+        <p>Notice your patterns without judging them. When do you reach for your phone? How do you feel after? Awareness turns habits into honest observations, not report cards.</p></article>
+      <article><div class="ph" data-img="intention"><span>Photo placeholder: wild roses</span></div><h3>Intention</h3>
+        <p>Use tech on purpose. Decide what you're opening an app for, set flexible goals that fit your real life, and adjust them whenever life changes.</p></article>
+      <article><div class="ph" data-img="wellbeing"><span>Photo placeholder: tall trees</span></div><h3>Emotional Well-Being</h3>
+        <p>Name how you feel and give yourself what you need. Connecting your mood to your screen habits helps you log off when it helps and stay on when it doesn't hurt.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 03 balance -->
+<section class="band olive" id="balance">
+  <div class="wrap">
+    <div class="num"><b>03</b>Self-assessment and screen habits</div>
+    <h2>Are you in balance?</h2>
+    <p class="lede">Select the habits you recognize in yourself. Be honest. Nobody sees your answers, and there's no score to pass.</p>
+    <div class="assess">
+      <div>
+        <ul class="qs" id="qs"></ul>
+        <div class="count" id="count">0 of 5 habits recognized</div>
+        <div class="meter"><i id="meter"></i></div>
+        <p class="disc">This is a reflection activity to help you notice your habits. It isn't a clinical or medical assessment.</p>
+      </div>
+      <div class="stage" aria-live="polite"><div class="pg" id="stagePing"></div><strong id="sTitle">Take a moment to reflect.</strong><p id="sText">Think about your everyday digital habits, then check the ones that sound like you.</p></div>
+    </div>
+    <div class="moods" id="moods" role="group" aria-label="How are you feeling right now?"><span>you good? How are you feeling right now?</span></div>
+  </div>
+</section>
+
+<!-- 04 habits -->
+<section class="band" id="habits">
+  <div class="wrap">
+    <div class="num"><b>04</b>Practical wellness strategies</div>
+    <h2>Small habits. Meaningful change.</h2>
+    <p class="lede">You don't have to quit anything. Pick one habit that fits your life this week and start small.</p>
+    <div class="habits" id="habitList"></div>
+
+    <div class="sub">
+      <h3 style="font-size:clamp(40px,5vw,64px)">A screen-free ritual: calming teas</h3>
+      <p class="lede">A cup of tea is a built-in break. While it steeps, your phone can rest too. Start the timer, put your phone face down, and come back when it's ready. Each recipe makes one mug.</p>
+      <div class="teas" id="tealist"></div>
+      <p class="note">Brew safely: be careful with boiling water. Chamomile is in the same plant family as ragweed and daisies, so skip it if you're allergic to those. If you're pregnant, take medication or have a health condition, check with a parent, doctor or pharmacist before trying herbal teas. These teas are for relaxing, not for treating anything.</p>
+    </div>
+
+    <div class="breath">
+      <div>
+        <h3 style="font-size:clamp(36px,4.4vw,56px)">Take a breath with Ping</h3>
+        <p class="lede">Three slow breaths take about 40 seconds. Breathe in for 4, hold for 4, and breathe out for 6. Try it before you open an app, or anytime things feel like a lot.</p>
+        <button class="btn" id="go" type="button">Start breathing</button>
+      </div>
+      <div class="breathe" aria-live="polite"><div class="ring" id="ring"></div><div class="pg" data-ping="calm"></div><div class="cue" id="cue">Ready when you are</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 ping -->
+<section class="band olive" id="ping">
+  <div class="wrap">
+    <div class="ping-top">
+      <div>
+        <div class="num"><b>05</b>Your digital wellness companion</div>
+        <h2>Meet Ping.</h2>
+        <p class="lede">Your little companion on the journey to balance. Ping checks in the way a friend would, "you good?", with no alarms and no guilt. Ping's name comes from 平衡 (pínghéng), which means balance in Chinese, and its chamomile flower stands for calm, rest and relaxation.</p>
+      </div>
+      <div class="pg" data-ping="dot" style="width:78%;margin:0 auto"></div>
+    </div>
+    <div class="facts">
+      <div><h3>Where the name comes from</h3>
+        <ul><li><span class="char">平</span> (píng) means calm, even and balanced. It's the first half of <span class="char">平衡</span> (pínghéng), "balance."</li>
+        <li>A "ping" is the notification sound everyone knows. We turned the sound that usually pulls you toward your phone into a gentle reminder to look after yourself.</li></ul></div>
+      <div><h3>Why a character, not a person?</h3>
+        <ul><li>Reminders from real people can feel like pressure, nagging or judgment.</li>
+        <li>Ping is a friendly, low-stakes presence that helps you check in with your emotions and build habits without guilt.</li>
+        <li>Ping's moods (happy, calm, tired, sad) mirror yours, so you can name how you feel without explaining it.</li></ul></div>
+      <div><h3>Design choices</h3>
+        <ul><li>Round, soft shape: safe and approachable.</li>
+        <li>Forest green palette: inspired by nature, for calm and reconnecting with the outdoors.</li>
+        <li>Sprout with wildflowers: growth that happens in small steps.</li>
+        <li>Tagline "you good?": how a friend checks in, not an alarm.</li></ul></div>
+      <div><h3>Why chamomile?</h3>
+        <p>Chamomile is known as a calming tea. Ping's flower is a reminder to slow down, so we built that idea into the experience. Our website and app include calming tea recipes, so taking a break becomes a small screen-free ritual instead of another task.</p></div>
+    </div>
+    <div class="sheet" id="sheet" aria-label="Ping's moods"></div>
+  </div>
+</section>
+
+<!-- 06 app -->
+<section class="band" id="app">
+  <div class="wrap">
+    <div class="split">
+      <div><div class="num"><b>06</b>Mobile app features and previews</div><h2>Balance in your hands</h2></div>
+      <div><p>The BalanceMe app helps you put everything on this page into practice. It works across your phone, tablet and laptop, with Ping checking in along the way.</p><a class="btn" href="app/index.html">Try the app prototype</a></div>
+    </div>
+    <div class="feats" id="feats">
+      <div class="feat"><div class="phone"><div class="screen">
+        <div class="top"><span>9:41</span><span>Today</span></div>
+        <div class="t">Your day so far</div>
+        <div class="card"><span class="big">3h 12m</span><br>on screens today, 20 min less than yesterday</div>
+        <div class="card"><b>Where it went</b>
+          <div class="row"><span>Social</span><div class="bar"><i style="width:80%"></i></div><span>1h 20m</span></div>
+          <div class="row"><span>Video</span><div class="bar"><i style="width:52%"></i></div><span>50m</span></div>
+          <div class="row"><span>School</span><div class="bar"><i style="width:42%"></i></div><span>40m</span></div>
+          <div class="row"><span>Music</span><div class="bar"><i style="width:24%"></i></div><span>22m</span></div></div>
+        <div class="card">Most of your scrolling happens after 10 PM. Just something to notice.</div>
+      </div></div><h3>Screen time overview</h3><p>Understand where your time goes, with no judgment attached.</p></div>
+
+      <div class="feat"><div class="phone"><div class="screen">
+        <div class="top"><span>9:41</span><span>Goals</span></div>
+        <div class="t">Your goals</div>
+        <div class="card"><b>Phone-free mornings</b>4 of 7 days this week<div class="bar" style="margin-top:6px"><i style="width:57%"></i></div><div class="chips"><span>Edit</span><span>Pause</span></div></div>
+        <div class="card"><b>Screens off by 11 PM</b>3 of 7 days<div class="bar" style="margin-top:6px"><i style="width:43%"></i></div><div class="chips"><span>Edit</span><span>Pause</span></div></div>
+        <div class="card"><b>Pick a new goal</b><div class="chips"><span class="on">Tea break</span><span>Walk</span><span>Read 10 min</span></div></div>
+        <div class="card">Missed a day? That's okay. Your progress doesn't reset.</div>
+      </div></div><h3>Goal setting</h3><p>Build habits at your own pace with goals you can edit or pause anytime.</p></div>
+
+      <div class="feat"><div class="phone"><div class="screen lock">
+        <div class="clock">11:11</div>
+        <div class="notif"><span class="pg" data-ping="happy" data-noleaf></span><div><b>Ping</b>11:11. Make a wish, then take a breath?</div></div>
+        <div class="notif"><span class="pg" data-ping="dot" data-noleaf></span><div><b>Ping</b>You've been scrolling for 30 minutes. you good?<div class="mini"><span>I'm good</span><span>Take a break</span></div></div></div>
+        <div class="notif"><span class="pg" data-ping="calm" data-noleaf></span><div><b>Ping</b>Wind-down time. Chamomile, anyone?</div></div>
+      </div></div><h3>Reminders and nudges</h3><p>Gentle encouragement at times you choose, like Mindful Moments at 11:11.</p></div>
+
+      <div class="feat"><div class="phone"><div class="screen">
+        <div class="top"><span>9:41</span><span>Focus</span></div>
+        <div class="t">Focus mode</div>
+        <div class="dial">25:00</div>
+        <div class="card"><b>Studying: Biology</b>Notifications paused, except calls from favorites.</div>
+        <div class="card"><b>Ping's tip</b>Put your phone in another room for this one.</div>
+        <div class="mini"><span>Start focus</span><span>5 min break</span></div>
+      </div></div><h3>Focus mode</h3><p>Create space for concentration with timed, distraction-free sessions.</p></div>
+
+      <div class="feat"><div class="phone"><div class="screen">
+        <div class="top"><span>9:41</span><span>Insights</span></div>
+        <div class="t">This week</div>
+        <div class="card"><b>Mood and screen time</b><div class="week">
+          <div><i style="--h:60%"></i>M</div><div><i style="--h:40%"></i>T</div><div><i style="--h:75%"></i>W</div><div><i style="--h:35%"></i>T</div><div><i style="--h:55%"></i>F</div><div><i style="--h:30%"></i>S</div><div><i style="--h:45%"></i>S</div></div>
+          <div class="chips"><span>calm</span><span>tired</span><span>happy</span><span>calm</span></div></div>
+        <div class="card"><b>Insight</b>You checked in as "calm" more often on days you put your phone away by 10 PM.</div>
+        <div class="card"><b>Reflect</b>What made today feel good?</div>
+      </div></div><h3>Reflection and insights</h3><p>Understand your habits and emotions, and how they connect.</p></div>
+    </div>
+    <div class="arrows"><button type="button" id="prev" aria-label="Previous feature">←</button><button type="button" id="next" aria-label="Next feature">→</button></div>
+    <p class="sample">Sample screens with made-up data. See the full app in the <a href="app/index.html">interactive prototype</a>.</p>
+  </div>
+</section>
+
+<!-- 07 cta -->
+<section class="band butter cta" id="start">
+  <div class="wrap">
+    <div class="pg" data-ping="happy" data-x="spark"></div>
+    <div class="num" style="justify-content:center"><b>07</b>Your balance begins with you.</div>
+    <h2>Give yourself room to grow.</h2>
+    <p>A healthier digital life begins with one intentional moment.</p>
+    <a class="btn dark" href="app/index.html" id="explore">Explore BalanceMe</a>
+    <div class="posts">
+      <div class="post"><small>@balanceme · #LogOffOnPurpose</small><p>logging off to make tea. be right back (in 5 min, feeling better)</p><span class="pg" data-ping="calm" data-x="tea" data-noleaf></span></div>
+      <div class="post"><small>@balanceme · #LogOffOnPurpose</small><p>11:11. make a wish. then maybe take a breath?</p><span class="pg" data-ping="dot" data-x="spark"></span></div>
+      <div class="post"><small>@balanceme · #LogOffOnPurpose</small><p>POV: you put your phone in another room and slept like this</p><span class="pg" data-ping="calm" data-x="sleep"></span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="fgrid">
+    <div><a class="logo" href="#top">BalanceMe</a><p>Disconnect to reconnect. A digital wellness experience for Gen Z.</p><p>Follow <b>#LogOffOnPurpose</b><br>@balanceme on Instagram and TikTok</p></div>
+    <div><h4>Explore</h4><ul><li><a href="#top">Home</a></li><li><a href="#wellness">Digital Wellness</a></li><li><a href="#balance">Find Your Balance</a></li><li><a href="#ping">Meet Ping</a></li><li><a href="#app">Our App</a></li></ul></div>
+    <div><h4>Resources</h4><ul>
+      <li>Need to talk to someone now? Call or text <b>988</b> (U.S.), free and 24/7. <a href="https://988lifeline.org">988lifeline.org</a></li>
+      <li><a href="https://www.healthychildren.org/English/fmp/Pages/MediaPlan.aspx">AAP Family Media Plan</a></li>
+      <li>About us: a BPA User Experience Design Team</li>
+      <li>Contact: hello@balanceme.example</li></ul></div>
+    <div><h4>Research references</h4><ol>
+      <li>Pew Research Center. (2024, December 12). <a href="https://www.pewresearch.org/internet/2024/12/12/teens-social-media-and-technology-2024/">Teens, Social Media and Technology 2024</a>.</li>
+      <li>Office of the U.S. Surgeon General. (2023). <a href="https://www.hhs.gov/sites/default/files/sg-youth-mental-health-social-media-advisory.pdf">Social Media and Youth Mental Health: The U.S. Surgeon General's Advisory</a>.</li>
+      <li>American Academy of Sleep Medicine. <a href="https://aasm.org/advocacy/position-statements/teen-sleep-duration-health-advisory/">Teen Sleep Duration Health Advisory</a>.</li>
+      <li>American Academy of Pediatrics. <a href="https://www.healthychildren.org/English/fmp/Pages/MediaPlan.aspx">Family Media Plan</a>.</li></ol></div>
+  </div>
+  <div class="copy"><span>© 2026 BalanceMe. A BPA User Experience Design Team prototype.</span></div>
+</footer>
+
+<script>
+{
+const L='#17240f',W='#fdfcf5',Y='#f2cf2e',G='#4f9a34';
+const S=`stroke="${L}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"`;
+const F=`stroke="${L}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+const petal='M0,0 C-26,-6 -30,-58 0,-66 C30,-58 26,-6 0,0Z';
+const mini=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-7" rx="5" ry="7" transform="rotate(${a})" fill="${W}" stroke="${L}" stroke-width="2.2"/>`).join('')}<circle r="4.5" fill="${Y}" stroke="${L}" stroke-width="2.2"/></g>`;
+function ping(eyes='dot',x='',leaf=true){
+  const X=x.split(' ');let pre='',post='',vb='0 0 232 210';
+  const leaves=leaf?`<g transform="translate(52,104)" ${S}><g transform="rotate(-8)"><path d="M0,0 C-6,-22 -36,-24 -48,-4 C-36,14 -10,14 0,0Z" fill="${G}"/></g><g transform="translate(-4,8) rotate(-62)"><path d="M0,0 C-6,-20 -32,-22 -44,-4 C-32,13 -9,13 0,0Z" fill="${G}"/></g></g>`:'';
+  const order=[0,-40,40,-80,80,-122,122,-162,162];
+  const pp=[[0,0],[-26,-6],[-30,-58],[0,-66],[30,-58],[26,-6],[0,0]];
+  const tp=a=>{const r=a*Math.PI/180,c=Math.cos(r),n=Math.sin(r);const q=pp.map(([x,y])=>[(x*c-y*n).toFixed(1),((x*n+y*c)*.6).toFixed(1)]);return `M${q[0]} C${q[1]} ${q[2]} ${q[3]} C${q[4]} ${q[5]} ${q[6]}Z`};
+  const flower=`<g transform="translate(114,60)">${order.map(a=>`<path d="${tp(a)}" fill="${W}" ${F}/>`).join('')}<ellipse rx="21" ry="11.4" fill="${Y}" ${F}/></g>`;
+  let e='';
+  if(eyes==='dot')e=`<ellipse cx="92" cy="130" rx="5" ry="8.5" fill="${L}"/><ellipse cx="130" cy="130" rx="5" ry="8.5" fill="${L}"/>`;
+  if(eyes==='happy')e=`<path d="M83,136 q9,-12 18,0 M121,136 q9,-12 18,0" fill="none" ${S}/>`;
+  if(eyes==='calm')e=`<path d="M83,130 q9,9 18,0 M121,130 q9,9 18,0" fill="none" ${S}/>`;
+  if(eyes==='sad')e=`<ellipse cx="92" cy="136" rx="5" ry="7" fill="${L}"/><ellipse cx="130" cy="136" rx="5" ry="7" fill="${L}"/><path d="M82,123 Q90,121 99,115 M139,123 Q131,121 122,115 M102,162 q9,-9 18,0" fill="none" ${S} stroke-width="3"/><path d="M85,147 q-5,8 0,11 q5,-3 0,-11Z" fill="#9fd3ef" stroke="${L}" stroke-width="2"/>`;
+  for(const k of X){
+    if(k==='ping')post+=`<path d="M176,52 L184,38 M184,66 L198,58 M184,80 L200,82" fill="none" ${S}/>`;
+    if(k==='spark')post+=`<path d="M190,48 Q192,64 206,66 Q192,68 190,84 Q188,68 174,66 Q188,64 190,48Z M196,100 Q197,108 204,109 Q197,110 196,118 Q195,110 188,109 Q195,108 196,100Z" fill="${W}" ${S} stroke-width="3"/>`;
+    if(k==='phones'){pre+=`<path d="M48,126 A60,60 0 0 1 162,126" fill="none" ${S} stroke-width="5"/>`;post+=`<rect x="34" y="108" width="20" height="40" rx="10" fill="${W}" ${S}/><rect x="156" y="108" width="20" height="40" rx="10" fill="${W}" ${S}/>`;}
+    if(k==='sleep')post+=`<path d="M36,200 C40,176 70,156 112,156 C160,156 205,170 212,200 Z" fill="${W}" ${S}/><path d="M100,158 q7,6 14,0" fill="none" ${S} stroke-width="3"/><text x="184" y="52" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="18" fill="${L}">z</text><text x="198" y="36" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="22" fill="${L}">z</text><text x="212" y="20" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="26" fill="${L}">z</text>`;
+    if(k==='book')post+=`<path d="M106,162 C90,152 66,152 46,158 L58,204 C76,198 92,198 106,206 Z M106,162 C122,152 146,152 166,158 L154,204 C136,198 120,198 106,206 Z" fill="${W}" ${S}/><path d="M60,166 C74,162 88,162 100,168 M152,166 C138,162 124,162 112,168" fill="none" ${S} stroke-width="2.5"/>`;
+    if(k==='tea')post+=`<rect x="146" y="146" width="44" height="52" rx="7" fill="${W}" ${S}/><path d="M190,160 c16,0 16,26 0,26" fill="none" ${S}/>${mini(168,172,1.1)}<path d="M162,134 c-6,-6 6,-10 0,-18 M176,128 c-6,-6 6,-10 0,-18" fill="none" ${S} stroke-width="3"/>`;
+    if(k==='laptop')post+=`<path d="M122,152 L192,148 L180,204 L112,206 Z" fill="${W}" ${S}/><path d="M46,208 L112,206" fill="none" ${S}/>${mini(152,178,1.2)}`;
+  }
+  return `<svg viewBox="${vb}" role="img" aria-label="Ping, ${eyes}" xmlns="http://www.w3.org/2000/svg">${leaves}${pre}<circle cx="105" cy="126" r="62" fill="${W}" ${S}/>${flower}${e}${post}</svg>`;
+}
+document.querySelectorAll('[data-ping]').forEach(el=>{if(el.querySelector('svg'))return;el.innerHTML=ping(el.dataset.ping,el.dataset.x||'',!el.hasAttribute('data-noleaf'))});
+
+const $=id=>document.getElementById(id);
+
+/* sticker sheet */
+const sheet=[['dot','',1,'Hi, I\'m Ping'],['happy','ping',1,'Happy'],['calm','phones',0,'Listening'],['calm','sleep',1,'Resting'],['dot','book',0,'Reading'],['happy','ping',1,'Glad you\'re here'],['dot','tea',0,'Tea break'],['dot','laptop',0,'Focused'],['calm','',1,'Calm'],['dot','spark',1,'Inspired']];
+if(!$('sheet').children.length)$('sheet').innerHTML=sheet.map(([e,x,l,t])=>`<figure>${ping(e,x,!!l)}<figcaption>${t}</figcaption></figure>`).join('');
+
+/* 03 self-assessment + mood */
+const qs=['Do you check your phone immediately after waking up?','Do you lose track of time while scrolling?','Do notifications interrupt your concentration?','Do you use your phone when you feel bored?','Do you stay on your phone longer than you intended?'];
+if(!$('qs').children.length)$('qs').innerHTML=qs.map((q,i)=>`<li><label><input type="checkbox" id="q${i}"><span>${q}</span></label></li>`).join('');
+const res=[
+ ['happy','ping','Nice balance.','None of these sound like you right now. Keep doing what works, and check back anytime.'],
+ ['calm','','You\'re pretty aware.','One habit to notice. Pick a small swap from the strategies below and see how it feels.'],
+ ['calm','','Totally normal.','A couple of these sound familiar, and that\'s true for lots of people. Awareness is the first step.'],
+ ['dot','','Thanks for being honest.','Your phone is pulling at your attention a bit. Try one small habit below, like turning off a few notifications.'],
+ ['dot','book','Let\'s find some balance.','Many of these sound like you. No guilt, just a starting point. The strategies below and the BalanceMe app can help, one step at a time.'],
+ ['dot','book','Let\'s find some balance.','Many of these sound like you. No guilt, just a starting point. The strategies below and the BalanceMe app can help, one step at a time.']];
+const sp=$('stagePing'),sT=$('sTitle'),sX=$('sText');
+const show=(e,x,t,p)=>{sp.innerHTML=ping(e,x,true);sT.textContent=t;sX.textContent=p};
+sp.innerHTML=ping('dot','',true);
+$('qs').addEventListener('change',()=>{const n=document.querySelectorAll('#qs input:checked').length;$('count').textContent=`${n} of 5 habits recognized`;$('meter').style.width=n*20+'%';show(...res[n])});
+const moods={happy:['happy','ping','Love that for you.','Notice what helped today: people, music, time outside. Ping will remember it as a good-day pattern.'],
+ calm:['calm','','Calm looks good on you.','Keep it going. Maybe save scrolling for later and enjoy this moment a bit longer.'],
+ tired:['calm','sleep','Tired is your body talking.','Try putting your phone across the room for 20 minutes and resting your eyes. A chamomile tea could help you wind down.'],
+ sad:['sad','','Thanks for telling me.','It\'s okay to not be okay. Text someone you trust instead of scrolling, or step outside for a few minutes. If it feels like too much, call or text 988 anytime in the U.S.'],
+ meh:['dot','','Meh days count too.','No need to fix it. Want to try a song you love or a 30-second breath with Ping?']};
+const mb=$('moods');
+if(!mb.querySelector('button'))mb.insertAdjacentHTML('beforeend',Object.keys(moods).map(k=>`<button type="button" data-m="${k}" aria-pressed="false">${k}</button>`).join(''));
+mb.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;show(...moods[b.dataset.m]);mb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+/* 04 habits */
+const habits=[
+ ['Rest intentionally','calm','sleep','Create a screen-free bedtime routine.','Try this: phone on the charger outside your room 30 minutes before bed. Read, stretch or make tea instead.'],
+ ['Reduce distractions','dot','','Turn off unnecessary notifications.','Try this: keep alerts from people you care about and mute apps that only want your attention.'],
+ ['Make time to focus','dot','laptop','Set dedicated periods for uninterrupted work.','Try this: 25 minutes of focus, then a 5-minute break. Phone in another room.'],
+ ['Reconnect with nature','happy','ping','Spend time outdoors without distractions.','Try this: a 10-minute walk with your phone in your pocket. Notice three things you can hear.'],
+ ['Check in with yourself','calm','phones','Notice how social media affects your mood.','Try this: after scrolling, ask "you good?" If the answer is no, unfollow or mute what brought you down.'],
+ ['Set realistic goals','dot','spark','Build healthier habits through small changes.','Try this: pick one goal for one week. Missing a day is part of it, so just start again.']];
+if(!$('habitList').children.length)$('habitList').innerHTML=habits.map(([h,e,x,p,t])=>`<div class="habit"><div class="pg">${ping(e,x,!x)}</div><h3>${h}</h3><p>${p}</p><small>${t}</small></div>`).join('');
+
+/* teas */
+const teas=[
+ {n:'Classic chamomile & honey',t:5,temp:'just off the boil',ing:['1 tbsp dried chamomile flowers (or 1 tea bag)','1 cup (8 oz) hot water','1 tsp honey','1 thin slice of lemon (optional)'],
+  st:['Heat the water until it just starts to boil, then let it sit for 30 seconds.','Pour it over the chamomile in a mug and cover it with a small plate.','Steep 5 minutes, then strain.','Stir in honey and add lemon if you like.'],why:'Ping\'s own flower. Covering the mug keeps the gentle, apple-like smell in.',ph:'chamomile flowers',img:'tea-chamomile'},
+ {n:'Fresh peppermint',t:6,temp:'boiling',ing:['8 to 10 fresh mint leaves (or 1 tsp dried)','1 cup (8 oz) boiling water','1 tsp honey (optional)'],
+  st:['Gently crush the leaves between your fingers to wake up the smell.','Pour boiling water over them.','Steep 5 to 7 minutes.','Strain, sweeten if you want, and sip slowly.'],why:'Cool, fresh and caffeine-free. Nice for a homework break.',ph:'mint leaves',img:'tea-peppermint'},
+ {n:'Lemon balm & ginger',t:7,temp:'boiling',ing:['1 tbsp fresh lemon balm leaves (or 1 tsp dried)','3 thin slices of fresh ginger','1 cup (8 oz) boiling water','1 tsp honey'],
+  st:['Put the lemon balm and ginger in your mug.','Pour boiling water over them.','Steep 5 to 10 minutes. Longer means more ginger kick.','Strain and stir in honey.'],why:'Lemon balm is in the mint family and has a soft lemony taste. Ginger adds warmth.',ph:'lemon balm',img:'tea-lemon-balm'},
+ {n:'Lavender chamomile dream',t:5,temp:'just off the boil',ing:['1 tsp dried chamomile','½ tsp dried culinary lavender','1 cup (8 oz) hot water','1 tsp honey or a splash of warm milk'],
+  st:['Add the chamomile and lavender to a tea strainer.','Pour hot water over them and cover.','Steep 5 minutes. Lavender gets bitter if it steeps too long.','Strain and add honey or milk.'],why:'A bedtime cup. Use culinary-grade lavender, and a little goes a long way.',ph:'lavender',img:'tea-lavender'},
+ {n:'Warm honey lemon',t:3,temp:'hot, not boiling',ing:['Juice of ½ lemon','1 cup (8 oz) hot water','1 to 2 tsp honey','1 cinnamon stick (optional)'],
+  st:['Squeeze the lemon into a mug.','Add hot water and the cinnamon stick.','Let it sit 3 minutes so the cinnamon can steep.','Stir in honey until it melts.'],why:'No tea leaves needed. Great when you just want something warm to hold.',ph:'honey and lemon',img:'tea-honey-lemon'},
+ {n:'Iced chamomile cooler',t:5,temp:'just off the boil',ing:['2 tbsp dried chamomile (or 2 tea bags)','1 cup (8 oz) hot water','A glass of ice','A splash of apple juice or a few fresh berries'],
+  st:['Steep the chamomile in hot water for 5 minutes. It\'s extra strong because the ice will melt.','Strain and let it cool for a few minutes.','Pour it over a full glass of ice.','Top with apple juice or berries and stir.'],why:'For warm days. Take it outside and drink it without your phone.',ph:'iced tea',img:'tea-iced'}
+];
+
+const tl=$('tealist');
+if(!tl.children.length)tl.innerHTML=teas.map((t,i)=>`<article class="tea"><div class="ph" data-img="${t.img}"><span>Photo placeholder: ${t.ph}</span></div><h3>${t.n}</h3><div class="meta"><span>Steep: ${t.t} min</span><span>Water: ${t.temp}</span></div><h4>You need</h4><ul>${t.ing.map(x=>`<li>${x}</li>`).join('')}</ul><h4>Steps</h4><ol>${t.st.map(x=>`<li>${x}</li>`).join('')}</ol><p class="why">${t.why}</p><div class="timer"><button class="btn dark" type="button" data-i="${i}">Start steep timer</button><output id="o${i}">${t.t}:00</output><small id="s${i}" aria-live="polite"></small></div></article>`).join('');
+
+/* photos: each .ph[data-img] shows images/<name>.jpg; if the file is missing the labelled placeholder stays */
+document.querySelectorAll('.ph[data-img]').forEach(ph=>{const im=new Image();im.alt=(ph.querySelector('span')?.textContent||'').replace('Photo placeholder: ','');im.decoding='async';
+  im.onload=()=>ph.classList.add('has-img');im.onerror=()=>im.remove();ph.prepend(im);im.src=`images/${ph.dataset.img}.jpg`});
+const tips=['Phone face down. Look out a window.','Notice the smell of the steam.','Roll your shoulders back a few times.','Breathe in for 4, out for 6.'];
+const timers={};
+tl.addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;const i=b.dataset.i,o=$('o'+i),s=$('s'+i);
+  if(timers[i]){clearInterval(timers[i]);delete timers[i];b.textContent='Start steep timer';o.textContent=teas[i].t+':00';s.textContent='';return}
+  let left=teas[i].t*60;b.textContent='Stop';s.textContent=tips[0];
+  timers[i]=setInterval(()=>{left--;o.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left%30===0)s.textContent=tips[(left/30)%tips.length];
+    if(left<=0){clearInterval(timers[i]);delete timers[i];b.textContent='Start steep timer';o.textContent='Ready';s.textContent='Your tea is ready. Enjoy it screen-free.'}},1000)});
+
+/* breathing */
+const ring=$('ring'),cue=$('cue'),go=$('go');let run=false;
+go.addEventListener('click',async()=>{if(run)return;run=true;go.disabled=true;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  for(let r=1;r<=3;r++){ring.style.transitionDuration='4s';ring.style.transform='scale(1)';cue.textContent=`Breathe in… (${r} of 3)`;await wait(4000);
+    cue.textContent='Hold…';await wait(4000);ring.style.transitionDuration='6s';ring.style.transform='scale(.62)';cue.textContent='Breathe out slowly…';await wait(6000);}
+  cue.textContent='Nice. you good?';run=false;go.disabled=false});
+
+/* feature scroller */
+const fs=$('feats');const step=d=>fs.scrollBy({left:d*(fs.firstElementChild.offsetWidth+16),behavior:'smooth'});
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+fs.tabIndex=0;fs.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+}
+</script>
+</body>
+</html>
